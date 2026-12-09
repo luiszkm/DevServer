@@ -17,16 +17,16 @@ from build_idle_sheets import _fit, _sheet, _sprite  # noqa: E402
 from slice_cast import save_png  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-POSES = ROOT / "web" / "public" / "rendered" / "hero"
+POSES = ROOT / "art-sources" / "rendered" / "hero"
 CAST = ROOT / "web" / "public" / "cast"
-OUT = ROOT / "web" / "public" / "rendered"
+OUT = ROOT / "art-sources" / "rendered"
 BODIES = ("m", "f")
 ACTIONS = ("walk", "run", "attack", "interact")
 
 
 def main() -> int:
     for body in BODIES:
-        idle = _sprite(CAST / f"hero-{body}-idle.png")
+        idle = _sprite(CAST / f"hero-{body}-idle.webp")
         for action in ACTIONS:
             frames = [_fit(_sprite(POSES / f"hero-{body}-{action}-{i}.jpg"), idle.h) for i in range(1, 5)]
             sheet = _sheet(frames)

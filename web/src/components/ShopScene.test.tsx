@@ -505,8 +505,8 @@ describe("ShopScene avatar styles", () => {
     expect(status("hair_azul")).toBe("NO GUARDA-ROUPA");
     expect(status("hair_topete")).toBe("30g");
     expect(status("top_jaqueta")).toBe("150c");
-    expect(card("hair_topete").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.png");
-    expect(card("hair_moicano").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.png");
+    expect(card("hair_topete").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
+    expect(card("hair_moicano").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
   });
 
   it.each([

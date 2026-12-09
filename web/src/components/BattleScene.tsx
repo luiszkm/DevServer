@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api";
 import { beatOf, type Beat, type FxId } from "@/lib/battleFx";
-import { CAST_ENEMY, castBattlePose, castFxItem, castFxStyle, castHeroId } from "@/lib/cast";
+import { BOSS_CAST_HEIGHT, CAST_ENEMY, CAST_FX, CAST_HEIGHT, castBattlePose, castById, castFxItem, castFxStyle, castHeroId } from "@/lib/cast";
 import { eventText } from "@/lib/battleLog";
 import { baseCommands, classSpecial, commandForSkill, levelOf, skillLevel } from "@/lib/skills";
 import type { Battle, BattleEvent, Command, Player } from "@/lib/types";
@@ -86,6 +86,16 @@ export function BattleScene() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch of the encounter
     start();
   }, [start]);
+
+  // Preload the hero's attack strip and battle FX so the first strike never flickers waiting on network.
+  useEffect(() => {
+    if (typeof Image === "undefined") return;
+    const ids = new Set<string>([castHeroId(player.body, "attack"), ...Object.values(CAST_FX).filter((id): id is string => !!id)]);
+    ids.forEach((id) => {
+      const img = new Image();
+      img.src = castById(id).src;
+    });
+  }, [player.body]);
 
   async function act(path: string, body: Record<string, string>) {
     if (!battle) return;
@@ -353,17 +363,24 @@ export function BattleScene() {
     const enemy = enemyOf(battle);
     const down = enemyDown || battle.status === "won";
     const pose = castBattlePose(beat?.hero);
+    const shielded = beat?.fx?.on === "hero" && beat.fx.id === "shield";
     return (
       <div className={`battle-stage${beat?.shake ? " is-shake" : ""}${beat?.limit ? " is-limit" : ""}`}>
-        <div className={`battle-actor battle-hero-actor${beat?.hero ? ` anim-${beat.hero}` : ""}`} aria-label="herói na arena">
-          <CastSprite id={castHeroId(player.body, pose)} alt="herói" anim={pose} className={pose === "attack" ? "cast-once" : undefined} />
+        {beat?.limit && beat.limitLabel && (
+          <div key={`cutin-${beat.key}`} className="battle-cutin" aria-hidden="true">
+            <span className="pixel battle-cutin-tag">LIMIT BREAK</span>
+            <span className="pixel battle-cutin-name">{beat.limitLabel}</span>
+          </div>
+        )}
+        <div className={`battle-actor battle-hero-actor${beat?.hero ? ` anim-${beat.hero}` : ""}${shielded ? " is-shield" : ""}`} aria-label="herói na arena">
+          <CastSprite id={castHeroId(player.body, pose)} alt="herói" anim={pose} skin={player.skin} className={pose === "attack" ? "cast-once" : undefined} />
           {effects("hero")}
           {beat?.hero === "lunge" && <FxOnce key={`dust-${beat.key}`} id="dust" className="fx-dust" />}
         </div>
-        <div className={`battle-actor battle-enemy-actor${beat?.enemy ? ` anim-${beat.enemy}` : ""}${down ? " is-down" : ""}`}>
+        <div className={`battle-actor battle-enemy-actor${enemy.boss ? " is-boss" : ""}${beat?.enemy ? ` anim-${beat.enemy}` : ""}${down ? " is-down" : ""}`}>
           <div className="battle-sprite pixel">
             {CAST_ENEMY[battle.enemy] ? (
-              <CastSprite id={CAST_ENEMY[battle.enemy]} alt={enemy.name} />
+              <CastSprite id={CAST_ENEMY[battle.enemy]} alt={enemy.name} height={enemy.boss ? BOSS_CAST_HEIGHT : CAST_HEIGHT} />
             ) : (
               <GameArt kind="enemy" id={battle.enemy} scale={ENEMY_SCALE[nativeSize("enemy", battle.enemy)]} alt={enemy.name} fallback={enemy.glyph} />
             )}

@@ -50,7 +50,7 @@ describe("AvatarScene", () => {
     const p = geared();
     renderAvatar(p);
     const hero = document.querySelector(".avatar-hero") as HTMLImageElement;
-    expect(hero.getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(hero.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(hero.dataset.look).toBeUndefined();
     expect(screen.getByText("DEV_01")).toBeInTheDocument();
     expect(document.querySelector(".avatar-skin-name")).toHaveTextContent("DEV SOMBRIO");
@@ -323,8 +323,8 @@ describe("AvatarScene", () => {
 
     await userEvent.click(tab("SKINS"));
     const skin = cell("shadow").querySelector("img")!;
-    expect(skin.getAttribute("src")).toBe("/cast/hero-m-idle.png");
-    expect(cell("default").querySelector("img")!.getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(skin.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
+    expect(cell("default").querySelector("img")!.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     await userEvent.click(cell("shadow"));
     expect(detail().querySelector(".avatar-detail-glyph")?.textContent).toBe("SKN");
     expect(detail().querySelector(".avatar-detail-glyph img")).toBeNull();
@@ -387,7 +387,7 @@ describe("AvatarScene visual editor", () => {
 
     await userEvent.click(optionButton("tone_negra"));
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "true");
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(f.fn).not.toHaveBeenCalled();
     await userEvent.click(visual("DESFAZER"));
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "false");
@@ -411,7 +411,7 @@ describe("AvatarScene visual editor", () => {
     const { setPlayer } = await open(withToken({ gems: 30 }));
     await userEvent.click(partButton("hair"));
     await userEvent.click(optionButton("hair_moicano"));
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(visual("SALVAR")).toBeDisabled();
     expect(screen.getByText("compre MOICANO para salvar.")).toBeInTheDocument();
     await userEvent.click(visual("COMPRAR · 30 GEMS"));
@@ -452,7 +452,7 @@ describe("AvatarScene visual editor", () => {
     expect(status()).toBe(text);
     expect(setPlayer).not.toHaveBeenCalled();
     expect(visual("SALVAR")).toBeEnabled();
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -518,7 +518,7 @@ describe("AvatarScene body", () => {
     await userEvent.click(document.querySelector('[data-part="hair"]') as HTMLButtonElement);
     const hair = [...document.querySelectorAll<HTMLElement>("[data-option]")].map((b) => b.dataset.option);
     expect(hair).toEqual(expect.arrayContaining(["hair_rabo", "hair_trancas", "hair_franja", "hair_longo"]));
-    expect(document.querySelector(".avatar-hero")).toHaveAttribute("src", "/cast/hero-f-idle.png");
+    expect(document.querySelector(".avatar-hero")).toHaveAttribute("src", "/cast/hero-f-idle.webp");
   });
 
   it("masculino shows the beard and not the feminine hair", async () => {
@@ -563,7 +563,7 @@ describe("AvatarScene hero anim", () => {
     renderAvatar();
     const hero = document.querySelector(".avatar-preview img") as HTMLImageElement;
     expect(hero.dataset.anim).toBe("idle");
-    expect(hero.getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(hero.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
   });
 });
 

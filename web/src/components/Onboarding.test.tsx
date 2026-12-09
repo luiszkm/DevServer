@@ -151,7 +151,7 @@ describe("Onboarding body", () => {
     expect(ids).toEqual(CATALOG.avatar.bodies.map((b) => b.id));
     for (const b of CATALOG.avatar.bodies) {
       const img = bodyButton(b.id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(b.id === "feminino" ? "/cast/hero-f-idle.png" : "/cast/hero-m-idle.png");
+      expect(img.getAttribute("src")).toBe(b.id === "feminino" ? "/cast/hero-f-idle.webp" : "/cast/hero-m-idle.webp");
       expect(bodyButton(b.id)).toHaveTextContent(b.name);
     }
     await userEvent.click(bodyButton("feminino"));
@@ -247,7 +247,7 @@ describe("Onboarding look", () => {
     expect(screen.getByRole("button", { name: "PADRÃO" })).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(screen.getByRole("button", { name: "ROUPA" }));
     await userEvent.click(screen.getByRole("button", { name: "CAMISETA" }));
-    expect(previewSrc()).toBe("/cast/hero-m-idle.png");
+    expect(previewSrc()).toBe("/cast/hero-m-idle.webp");
   });
 
   it("switching body keeps wearable picks", async () => {
@@ -258,10 +258,10 @@ describe("Onboarding look", () => {
     await userEvent.click(screen.getByRole("button", { name: "CLARA" }));
     await userEvent.click(screen.getByRole("button", { name: "BARBA" }));
     await userEvent.click(screen.getByRole("button", { name: "BIGODE" }));
-    expect(previewSrc()).toBe("/cast/hero-m-idle.png");
+    expect(previewSrc()).toBe("/cast/hero-m-idle.webp");
     await userEvent.click(bodyButton("feminino"));
     expect(screen.queryByRole("button", { name: "BARBA" })).not.toBeInTheDocument();
-    expect(previewSrc()).toBe("/cast/hero-f-idle.png");
+    expect(previewSrc()).toBe("/cast/hero-f-idle.webp");
     await userEvent.click(screen.getByRole("button", { name: "CRIAR DEV" }));
     await vi.waitFor(() => expect(f.fn).toHaveBeenCalled());
     const sent = JSON.parse(f.fn.mock.calls.find(([u]) => String(u) === "/api/players")![1]!.body as string);

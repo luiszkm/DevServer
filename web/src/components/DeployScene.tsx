@@ -265,6 +265,7 @@ function Running({ player, job, remainingMs, pending, boosters, onClaim, onBoost
           id={castHeroId(player.body, ready ? "idle" : "interact")}
           alt="herói"
           anim={ready ? "idle" : "interact"}
+          skin={player.skin}
           height={PORTRAIT_CAST_HEIGHT}
         />
       </div>

@@ -48,6 +48,7 @@ export function WorldScene() {
   // Where the hero stands on the map (may lead player.region while walking to a preview).
   const [heroAt, setHeroAt] = useState(player.region);
   const [walking, setWalking] = useState(false);
+  const [facingLeft, setFacingLeft] = useState(false);
   const current = catalog.regions.find((r) => r.id === player.region);
   const focused = focus ? catalog.regions.find((r) => r.id === focus) : null;
   const heroPos = posOf(heroAt);
@@ -62,6 +63,9 @@ export function WorldScene() {
     setMessage(null);
     setFocus(id);
     if (id === heroAt) return;
+    const fromX = parseFloat(posOf(heroAt).x);
+    const toX = parseFloat(posOf(id).x);
+    if (toX !== fromX) setFacingLeft(toX < fromX);
     setWalking(true);
     // Start the CSS transition from the current spot on the next frame. A hidden hero (the phone
     // map) never fires transitionend, which would leave ENTRAR disabled.
@@ -139,14 +143,14 @@ export function WorldScene() {
           );
         })}
         <div
-          className={`map-hero${walking ? " walking" : ""}`}
+          className={`map-hero${walking ? " walking" : ""}${facingLeft ? " facing-left" : ""}`}
           style={{ left: heroPos.x, top: heroPos.y }}
           onTransitionEnd={(e) => {
             if (e.target !== e.currentTarget) return;
             if (e.propertyName === "left" || e.propertyName === "top") setWalking(false);
           }}
         >
-          <CastSprite id={castHeroId(player.body, mapPose)} alt="" anim={mapPose} height={MAP_CAST_HEIGHT} className={mapPose === "walk" ? "cast-walk" : undefined} />
+          <CastSprite id={castHeroId(player.body, mapPose)} alt="" anim={mapPose} skin={player.skin} height={MAP_CAST_HEIGHT} className={mapPose === "walk" ? "cast-walk" : undefined} />
         </div>
         {/* the campfire centre stays on the old 64px box: 50% - 128px, 50% + 196px */}
         <span

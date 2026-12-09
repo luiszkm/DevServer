@@ -9,13 +9,14 @@ import { CAST_ENEMY, CAST_FX, castBattlePose, castById, castHeroId, castMapPose 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 describe("cast catalog", () => {
-  it("every sheet id is a png on disk", () => {
+  it("every sheet id is a 2x-capped webp on disk", () => {
     const ids = sheets.sheets.flatMap((sheet) => sheet.ids).sort();
     const items = [...manifest.items].sort((a, b) => a.id.localeCompare(b.id));
     expect(items.map((item) => item.id)).toEqual(ids);
     for (const item of items) {
-      expect(item.src).toBe(`/cast/${item.id}.png`);
+      expect(item.src).toBe(`/cast/${item.id}.webp`);
       expect(existsSync(`${ROOT}web/public${item.src}`), item.src).toBe(true);
+      expect(item.cellH).toBeLessThanOrEqual(item.id.startsWith("plate-") ? 960 : 384);
       if (item.frames === 1) {
         expect(item.w).toBe(item.cellW);
         expect(item.h).toBe(item.cellH);
@@ -29,9 +30,11 @@ describe("cast catalog", () => {
 
   it("battle maps only name catalog ids", () => {
     for (const id of Object.values(CAST_ENEMY)) expect(castById(id).frames).toBe(4);
+    for (const id of Object.values(CAST_FX)) expect(castById(id!).id).toBe(id);
     expect(castById("fx-fire").frames).toBe(4);
     expect(castById("fx-teleport").frames).toBe(4);
     expect(castById(CAST_FX.data!).frames).toBe(4);
+    expect(castById(CAST_FX.vortex!).frames).toBe(4);
     expect(castById(CAST_FX.ship!).id).toBe("fx-crit");
     expect(CAST_FX.scan).toBeUndefined();
   });

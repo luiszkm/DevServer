@@ -82,7 +82,20 @@ export type SkillNode = {
 
 export type SkillTree = { id: string; name: string; class: string; role: string; nodes: SkillNode[] };
 
-export type Enemy = { id: string; region: string; name: string; level: number; hp: number; sp: number; weakness: string; drop: string; glyph: string; boss?: boolean };
+export type Enemy = {
+  id: string;
+  region: string;
+  name: string;
+  level: number;
+  hp: number;
+  sp: number;
+  weakness: string;
+  drop: string;
+  glyph: string;
+  boss?: boolean;
+  counter?: [number, number];
+  victory?: { xp: number; coins: number; gems: number };
+};
 
 export type Command = {
   id: string;

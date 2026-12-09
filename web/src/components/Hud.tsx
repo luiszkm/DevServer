@@ -77,7 +77,7 @@ export function Hud({ player, onLogout }: Props) {
       </div>
       <div className="hud-card">
         <Link href="/office" className="pixel hud-label hud-hero" aria-label={`${player.devName} · ir para a base`}>
-          <CastSprite id={castHeroId(player.body, "idle")} alt="" height={HUD_CAST_HEIGHT} anim="idle" />
+          <CastSprite id={castHeroId(player.body, "idle")} alt="" height={HUD_CAST_HEIGHT} anim="idle" skin={player.skin} />
           {player.devName}
         </Link>
         <div className="hud-side">

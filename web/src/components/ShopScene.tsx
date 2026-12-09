@@ -216,7 +216,7 @@ export function ShopScene() {
                 aria-pressed={picked("skin", s.id)}
                 onClick={() => setSel({ kind: "skin", id: s.id })}
               >
-                <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="shop-skin-sprite" />
+                <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="shop-skin-sprite" skin={s.id} />
                 <span className="pixel shop-card-name">{s.name}</span>
                 <span className="term shop-bonus">{bonusShort(s.bonus)}</span>
                 <span className="pixel shop-status">{skinStatus(s)}</span>
@@ -236,7 +236,7 @@ export function ShopScene() {
                 aria-pressed={picked("look", o.id)}
                 onClick={() => setSel({ kind: "look", id: o.id })}
               >
-                <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="shop-skin-sprite" />
+                <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="shop-skin-sprite" skin={player.skin} />
                 <span className="pixel shop-card-name">{o.name}</span>
                 <span className="term shop-bonus">{partName(o.part)}</span>
                 <span className="pixel shop-status">{lookStatus(o)}</span>
@@ -393,7 +393,7 @@ export function ShopScene() {
       : () => run(`/api/me/shop/looks/${o.id}`, `${o.name} COMPRADO`);
     return (
       <>
-        <CastSprite id={castHeroId(player.body, "idle")} alt="" height={PORTRAIT_CAST_HEIGHT} className="shop-detail-sprite" />
+        <CastSprite id={castHeroId(player.body, "idle")} alt="" height={PORTRAIT_CAST_HEIGHT} className="shop-detail-sprite" skin={player.skin} />
         <span className="pixel shop-rarity">{partName(o.part)}</span>
         <span className="pixel shop-detail-name">{o.name}</span>
         <span className="term shop-desc">Estilo extra para o seu dev. Compre e use quando quiser na Loja.</span>
@@ -417,7 +417,7 @@ export function ShopScene() {
       : () => run(`/api/me/shop/skins/${s.id}`, "SKIN COMPRADA E EQUIPADA");
     return (
       <>
-        <CastSprite id={castHeroId(player.body, "idle")} alt="" height={PORTRAIT_CAST_HEIGHT} className="shop-detail-sprite" />
+        <CastSprite id={castHeroId(player.body, "idle")} alt="" height={PORTRAIT_CAST_HEIGHT} className="shop-detail-sprite" skin={s.id} />
         <span className="pixel shop-rarity">
           <RarityArt rarity={s.rarity} />
           {s.rarity}

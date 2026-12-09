@@ -148,7 +148,7 @@ export function RegionScene({ regionId }: { regionId: string }) {
             startRef.current?.();
           }}
         >
-          <CastSprite id={castHeroId(player.body, regionPose)} alt="" anim={regionPose} height={MAP_CAST_HEIGHT} className={regionPose === "walk" ? "cast-walk" : undefined} />
+          <CastSprite id={castHeroId(player.body, regionPose)} alt="" anim={regionPose} skin={player.skin} height={MAP_CAST_HEIGHT} className={regionPose === "walk" ? "cast-walk" : undefined} />
         </div>
         {here && nextEnemy && (
           <p className="pixel region-caption">{`clique em ${cleared + 1} para enfrentar ${nextEnemy.name}`}</p>

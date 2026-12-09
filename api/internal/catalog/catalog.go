@@ -90,6 +90,13 @@ type SkillTree struct {
 	Nodes []SkillNode `json:"nodes"`
 }
 
+// VictoryReward is the XP, coins and gems awarded on a win.
+type VictoryReward struct {
+	XP    int `json:"xp"`
+	Coins int `json:"coins"`
+	Gems  int `json:"gems"`
+}
+
 type Enemy struct {
 	ID       string `json:"id"`
 	Region   string `json:"region"`
@@ -102,6 +109,9 @@ type Enemy struct {
 	Glyph    string `json:"glyph"`
 	// Boss enemies are reached only from a path node; EnemiesIn leaves them out of the random draw (AD-021).
 	Boss bool `json:"boss,omitempty"`
+	// Counter and Victory override CombatRules when set, scaling risk and reward by enemy/region.
+	Counter []int          `json:"counter,omitempty"`
+	Victory *VictoryReward `json:"victory,omitempty"`
 }
 
 type Command struct {
@@ -390,19 +400,15 @@ type Recipe struct {
 }
 
 type CombatRules struct {
-	Counter            []int   `json:"counter"`
-	SPRegen            int     `json:"spRegen"`
-	WeaknessMultiplier float64 `json:"weaknessMultiplier"`
-	Victory            struct {
-		XP    int `json:"xp"`
-		Coins int `json:"coins"`
-		Gems  int `json:"gems"`
-	} `json:"victory"`
-	DropChance    int            `json:"dropChance"`
-	PotionChance  int            `json:"potionChance"`
-	Potion        string         `json:"potion"`
-	StartingItems []ItemQuantity `json:"startingItems"`
-	Power         PowerRules     `json:"power"`
+	Counter            []int          `json:"counter"`
+	SPRegen            int            `json:"spRegen"`
+	WeaknessMultiplier float64        `json:"weaknessMultiplier"`
+	Victory            VictoryReward  `json:"victory"`
+	DropChance         int            `json:"dropChance"`
+	PotionChance       int            `json:"potionChance"`
+	Potion             string         `json:"potion"`
+	StartingItems      []ItemQuantity `json:"startingItems"`
+	Power              PowerRules     `json:"power"`
 }
 
 type Catalog struct {

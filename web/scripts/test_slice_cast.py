@@ -240,6 +240,27 @@ class SliceCastTest(unittest.TestCase):
         # The sprite's red survives JPEG; a corner of the crop is the cleared checker.
         self.assertTrue(any(p[0] > 160 and p[1] < 100 for p in opaque))
 
+    def test_resize_cast_caps_height_per_frame_without_bleeding(self):
+        from slice_cast import MAX_CELL_H, resize_cast
+
+        # Two tall frames side by side (red and blue) exceeding MAX_CELL_H.
+        im = Raster(400, 768)
+        fill(im, 0, 0, 200, 768, (220, 40, 40))
+        fill(im, 200, 0, 200, 768, (40, 80, 220))
+        out, cell_w, cell_h = resize_cast(im, 2, 200, 768, MAX_CELL_H)
+        self.assertEqual(cell_h, MAX_CELL_H)
+        self.assertEqual(cell_w, 100)
+        self.assertEqual((out.w, out.h), (200, MAX_CELL_H))
+        # Frame 0 edge stays pure red, frame 1 edge stays pure blue (no cross-frame bleed).
+        self.assertEqual(out.get(cell_w - 1, cell_h // 2)[:3], (220, 40, 40))
+        self.assertEqual(out.get(cell_w, cell_h // 2)[:3], (40, 80, 220))
+
+    def test_row_emits_webp_src(self):
+        im = checker(60, 60)
+        fill(im, 10, 10, 30, 30, (220, 40, 40))
+        rows = slice_sheet(im, {"file": "still.jpg", "key": "checker", "mode": "still", "ids": ["blob"]})
+        self.assertEqual(rows[0]["src"], "/cast/blob.webp")
+
 
 if __name__ == "__main__":
     unittest.main()

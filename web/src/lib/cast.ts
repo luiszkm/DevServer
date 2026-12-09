@@ -41,6 +41,11 @@ export const CAST_FX: Partial<Record<FxId, string>> = {
   shield: "fx-shield",
   data: "fx-data",
   ship: "fx-crit",
+  glitch: "fx-glitch",
+  earth: "fx-earth",
+  ice: "fx-ice",
+  arc: "fx-arc",
+  vortex: "fx-vortex",
 };
 
 export function castFxItem(fx: FxId): CastItem | null {
@@ -50,6 +55,9 @@ export function castFxItem(fx: FxId): CastItem | null {
 
 /** Arena height for painted cast. Matches `.cast-sprite`, `.cast-strip` and `.battle-fx.cast-fx`. */
 export const CAST_HEIGHT = 176;
+
+/** Taller arena height for bosses (`boss: true`) so they tower over regular mobs. */
+export const BOSS_CAST_HEIGHT = 216;
 
 /** Map token height. Taller than the old 64px rig, still small enough to sit on a marker. */
 export const MAP_CAST_HEIGHT = 96;

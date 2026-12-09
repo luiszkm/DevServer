@@ -218,7 +218,7 @@ describe("WorldScene world pieces", () => {
     const fx = document.querySelector('[data-fx="teleport"]') as HTMLElement;
     expect(fx.closest("[data-region]")!.getAttribute("data-region")).toBe("floresta");
     expect(fx.getAttribute("data-fx")).toBe("teleport");
-    expect(fx.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-teleport.png)");
+    expect(fx.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-teleport.webp)");
     expect(fx.dataset.frames).toBe("4");
     expect(fx.className).toContain("fx-cast-strip");
   });
@@ -245,7 +245,7 @@ describe("WorldScene hero anim", () => {
     expect(wrap.style.left).toBe("40%");
     expect(wrap.style.top).toBe("34%");
     expect(hero().dataset.anim).toBe("idle");
-    expect(heroSrc(hero())).toBe("/cast/hero-m-idle.png");
+    expect(heroSrc(hero())).toBe("/cast/hero-m-idle.webp");
   });
 
   it("hero anim: walk while the travel is pending", async () => {
@@ -254,7 +254,7 @@ describe("WorldScene hero anim", () => {
     const dialog = await openPanel("FLORESTA DE LOGS");
     await userEvent.click(within(dialog).getByRole("button", { name: "ENTRAR" }));
     expect(hero().dataset.anim).toBe("walk");
-    expect(heroSrc(hero())).toBe("url(/cast/hero-m-walk.png)");
+    expect(heroSrc(hero())).toBe("url(/cast/hero-m-walk.webp)");
   });
 
   it("map click walks the hero to the marker and opens the region panel", async () => {
@@ -269,11 +269,11 @@ describe("WorldScene hero anim", () => {
       expect(wrap.style.top).toBe("34%");
     });
     expect(hero().dataset.anim).toBe("walk");
-    expect(heroSrc(hero())).toBe("url(/cast/hero-m-walk.png)");
+    expect(heroSrc(hero())).toBe("url(/cast/hero-m-walk.webp)");
     fireEvent.transitionEnd(document.querySelector(".map-hero")!, { propertyName: "left" });
     expect(within(dialog).getByRole("button", { name: "ENTRAR" })).toBeEnabled();
     expect(hero().dataset.anim).toBe("idle");
-    expect(heroSrc(hero())).toBe("/cast/hero-m-idle.png");
+    expect(heroSrc(hero())).toBe("/cast/hero-m-idle.webp");
   });
 
   it("map panel ENTRAR travels to the focused region", async () => {
@@ -356,7 +356,7 @@ describe("WorldScene campfire", () => {
     expect(fires).toHaveLength(1);
     const fire = fires[0] as HTMLElement;
     expect(fire.getAttribute("aria-hidden")).toBe("true");
-    expect(fire.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-fire.png)");
+    expect(fire.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-fire.webp)");
     expect(fire.dataset.frames).toBe("4");
   });
 });

@@ -398,7 +398,7 @@ describe("BattleScene", () => {
     renderScene({ p });
     const hero = await screen.findByLabelText("herói na arena");
     const img = within(hero).getByRole("img", { name: "herói" });
-    expect(img.getAttribute("src")).toBe("/cast/hero-m-idle.png");
+    expect(img.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(img.dataset.look).toBeUndefined();
   });
 
@@ -510,11 +510,11 @@ describe("BattleScene turn playback", () => {
   const heroSrc = (el: HTMLElement) =>
     el.tagName === "IMG" ? el.getAttribute("src") : el.style.backgroundImage.replace(/"/g, "");
   it.each<[string, BattleEvent[], string, string]>([
-    ["lunge", [{ type: "damage", command: "fix", amount: 20 }], "attack", "url(/cast/hero-m-attack.png)"],
-    ["cast", [{ type: "heal", amount: 10 }], "attack", "url(/cast/hero-m-attack.png)"],
-    ["hit", [{ type: "counter", amount: 9 }], "idle", "/cast/hero-m-idle.png"],
-    ["fall", [{ type: "defeat" }], "idle", "/cast/hero-m-idle.png"],
-    ["flee", [{ type: "fled" }], "idle", "/cast/hero-m-idle.png"],
+    ["lunge", [{ type: "damage", command: "fix", amount: 20 }], "attack", "url(/cast/hero-m-attack.webp)"],
+    ["cast", [{ type: "heal", amount: 10 }], "attack", "url(/cast/hero-m-attack.webp)"],
+    ["hit", [{ type: "counter", amount: 9 }], "idle", "/cast/hero-m-idle.webp"],
+    ["fall", [{ type: "defeat" }], "idle", "/cast/hero-m-idle.webp"],
+    ["flee", [{ type: "fled" }], "idle", "/cast/hero-m-idle.webp"],
   ])("hero anim on beat %s", async (_beat, events, anim, src) => {
     await fightOneTurn(events, battle({ enemyHp: 40 }));
     const hero = heroAnim();
@@ -528,7 +528,7 @@ describe("BattleScene turn playback", () => {
     await screen.findByLabelText("inimigo");
     const hero = heroAnim();
     expect(hero.dataset.anim).toBe("idle");
-    expect(heroSrc(hero)).toBe("/cast/hero-m-idle.png");
+    expect(heroSrc(hero)).toBe("/cast/hero-m-idle.webp");
   });
 
   it("hero anim when the battle is won stays idle", async () => {
@@ -537,7 +537,7 @@ describe("BattleScene turn playback", () => {
     await screen.findByLabelText("inimigo");
     const hero = heroAnim();
     expect(hero.dataset.anim).toBe("idle");
-    expect(heroSrc(hero)).toBe("/cast/hero-m-idle.png");
+    expect(heroSrc(hero)).toBe("/cast/hero-m-idle.webp");
   });
 
   it("feminine body uses the painted heroine", async () => {
@@ -545,7 +545,7 @@ describe("BattleScene turn playback", () => {
     mockFetch({ "POST /api/me/battle": startWith(battle(), p) });
     renderScene({ p });
     await screen.findByLabelText("inimigo");
-    expect(heroAnim().getAttribute("src")).toBe("/cast/hero-f-idle.png");
+    expect(heroAnim().getAttribute("src")).toBe("/cast/hero-f-idle.webp");
   });
 
   // assets-apply C19: dust at the hero's feet while it runs in, never on a cast
@@ -572,7 +572,7 @@ describe("BattleScene turn playback", () => {
     expect(enemyActor()).toHaveClass("anim-hit");
     expect(fx()!.dataset.fx).toBe("data");
     expect(fx()!.dataset.frames).toBe("4");
-    expect(fx()!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-data.png)");
+    expect(fx()!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-data.webp)");
     expect(within(enemyActor()).getByText("-20")).toBeInTheDocument();
     expect(screen.getByLabelText("inimigo")).toHaveTextContent("HP 40/60");
     expect(screen.getByLabelText("dev em combate")).toHaveTextContent("HP 100/100");
@@ -660,12 +660,16 @@ describe("BattleScene turn playback", () => {
     expect(fx()!.dataset.frames).toBe("1");
     expect(fx()).toHaveClass("battle-fx-limit");
     expect(fx()).toHaveClass("cast-fx-still");
-    expect(fx()!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-crit.png)");
+    expect(fx()!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/fx-crit.webp)");
     expect(document.querySelector(".battle-stage")).toHaveClass("is-limit");
+    const cutin = document.querySelector(".battle-cutin");
+    expect(cutin).toBeInTheDocument();
+    expect(cutin).toHaveTextContent("LIMIT BREAK");
+    expect(cutin).toHaveTextContent("SHIP IT");
     expect(heroActor()).toHaveClass("anim-special");
     const painted = within(heroActor()).getByRole("img", { name: "herói" });
     expect(painted.dataset.anim).toBe("attack");
-    expect(painted.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/hero-m-attack.png)");
+    expect(painted.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/hero-m-attack.webp)");
     expect(painted).toHaveClass("cast-once");
     expect(float()).toHaveTextContent("-55 SHIP IT!");
     expect(lines().at(-1)).toBe("> SHIP IT: 55 de dano");
@@ -674,9 +678,17 @@ describe("BattleScene turn playback", () => {
     expect(fx()!.dataset.fx).toBe("ship");
     act(() => vi.advanceTimersByTime(1));
     expect(fx()!.dataset.fx).toBe("impact");
+    expect(document.querySelector(".battle-cutin")).toBeNull();
     expect(setPlayer).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(600));
     expect(setPlayer).toHaveBeenCalledWith(next);
+  });
+
+  it("shield beat highlights the hero actor with is-shield", async () => {
+    await fightOneTurn([{ type: "shield" }], battle());
+    expect(heroActor()).toHaveClass("is-shield");
+    act(() => vi.advanceTimersByTime(450));
+    expect(heroActor()).not.toHaveClass("is-shield");
   });
 
   // limit-break AC 30
@@ -751,13 +763,13 @@ describe("BattleScene enemy by id", () => {
     expect(enemy).toHaveTextContent("SLIME DE CACHE");
     expect(enemy).toHaveTextContent("fraqueza: cache invalidado");
     expect(enemy).not.toHaveTextContent("NULL SLIME");
-    const strip = sprite().querySelector(".cast-strip")!;
-    expect(strip.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-slime.png)");
+    const strip = sprite().querySelector<HTMLElement>(".cast-strip")!;
+    expect(strip.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-slime.webp)");
     expect(strip.getAttribute("aria-label")).toBe("SLIME DE CACHE");
     expect(strip.dataset.frames).toBe("4");
     expect(strip.className).toContain("cast-strip");
     const hero = screen.getByLabelText("herói na arena");
-    expect(hero.querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.png");
+    expect(hero.querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
     expect(hero.querySelector("img")).toHaveAttribute("alt", "herói");
   });
 
@@ -765,7 +777,7 @@ describe("BattleScene enemy by id", () => {
     mockFetch({ "POST /api/me/battle": startWith(battle({ enemy: "slime_verde", region: "floresta", enemyHp: 55, enemyHpMax: 55 })) });
     renderScene();
     await screen.findByLabelText("inimigo");
-    expect(sprite().querySelector(".cast-strip")!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-slime-verde.png)");
+    expect(sprite().querySelector<HTMLElement>(".cast-strip")!.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-slime-verde.webp)");
   });
 
   it("enemy by id: kernel panic uses the cast boss", async () => {
@@ -773,20 +785,22 @@ describe("BattleScene enemy by id", () => {
     mockFetch({ "POST /api/me/battle": startWith(battle({ enemy: "boss_nuvem", region: "nuvem", enemyHp: 330, enemyHpMax: 330 })) });
     renderScene({ catalog: { ...CATALOG, enemies: [...CATALOG.enemies, boss] } });
     await screen.findByLabelText("inimigo");
-    const strip = sprite().querySelector(".cast-strip")!;
-    expect(strip.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-boss-nuvem.png)");
+    const strip = sprite().querySelector<HTMLElement>(".cast-strip")!;
+    expect(strip.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/enemy-boss-nuvem.webp)");
     expect(strip.getAttribute("aria-label")).toBe("KERNEL PANIC");
+    expect(strip.style.height).toBe("216px");
+    expect(document.querySelector(".battle-enemy-actor")).toHaveClass("is-boss");
   });
 
   it.each([
-    ["vila", "NULL SLIME", "/cast/enemy-slime-dark.png"],
-    ["caverna", "EXCEÇÃO SELVAGEM", "/cast/enemy-snake.png"],
-    ["torre", "RACE CONDITION", "/cast/enemy-spider.png"],
+    ["vila", "NULL SLIME", "/cast/enemy-slime-dark.webp"],
+    ["caverna", "EXCEÇÃO SELVAGEM", "/cast/enemy-snake.webp"],
+    ["torre", "RACE CONDITION", "/cast/enemy-spider.webp"],
   ])("cast enemy by id: %s", async (enemy, name, src) => {
     mockFetch({ "POST /api/me/battle": startWith(battle({ enemy, region: enemy })) });
     renderScene({ catalog: EVERY_ENEMY });
     await screen.findByLabelText("inimigo");
-    const strip = sprite().querySelector(".cast-strip")!;
+    const strip = sprite().querySelector<HTMLElement>(".cast-strip")!;
     expect(strip.style.backgroundImage.replace(/"/g, "")).toBe(`url(${src})`);
     expect(strip.getAttribute("aria-label")).toBe(name);
     expect(strip.dataset.frames).toBe("4");

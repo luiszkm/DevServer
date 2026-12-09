@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Paint the cast catalog when web/public/rendered/*.jpg is not in the tree.
+"""Paint the cast catalog when art-sources/rendered/*.jpg is not in the tree.
 
-`slice_cast.py` replaces every PNG from the real sheets. These drawings keep the
+`slice_cast.py` replaces every WebP from the real sheets. These drawings keep the
 same ids, strip layout and manifest so the game can address them until then.
 """
 

@@ -308,8 +308,8 @@ func TestCatalog_ServesCombat(t *testing.T) {
 		"fix|FIX|10|14-20|0|false|false|0|false|", "test|TEST|8||0|true|false|0|false|",
 		"refactor|REFACTOR|14||18|false|false|0|false|", "plain|PLAIN|0||0|false|true|3|false|",
 		"fe1|</> HOTFIX|12||26|false|false|0|false|fe1", "fe2|{} PAIR|10||0|true|false|4|false|fe2",
-		"fe3|~ DESIGN|18||32|false|false|8|false|fe3", "fe4|<a> A11Y|12||8|false|true|0|false|fe4",
-		"fe5|@ MEDIA|6||0|false|false|16|false|fe5", "fe6|# LIGHTHOUSE|16|18-24|0|false|false|0|false|fe6",
+		"fe3|~ DESIGN|18||32|false|false|8|false|fe3", "fe4|<a> A11Y|12|12-16|8|false|true|0|false|fe4",
+		"fe5|@ MEDIA|6||0|false|false|16|false|fe5", "fe6|# LIGHTHOUSE|16|22-30|0|false|false|0|false|fe6",
 		"fe7|* WORKER|20||40|false|false|0|false|fe7", "fe8|& HYDRATE|26||45|false|false|12|false|fe8",
 		"be1|$_ ENDPOINT|12|18-24|0|false|false|0|false|be1", "be2|[] QUERY|16|24-32|0|false|false|0|false|be2",
 		"be3|## DEADLOCK|22|32-42|0|false|false|0|false|be3", "be4|% CACHE|12||18|false|false|0|false|be4",
@@ -317,8 +317,8 @@ func TestCatalog_ServesCombat(t *testing.T) {
 		"be7|!! HOTPATH|14||8|false|true|0|false|be7", "be8|>> SHARD|30|40-50|0|false|false|0|false|be8",
 		"do1|>_ HEALTHCHECK|10||10|false|true|0|false|do1", "do2|:: FIREWALL|14||16|false|true|0|false|do2",
 		"do3|^ CIRCUIT|12||0|false|true|6|false|do3", "do4|[+] BACKUP|16||30|false|false|0|false|do4",
-		"do5|<> BALANCE|8||0|false|true|10|false|do5", "do6|@@ CANARY|12||0|true|true|0|false|do6",
-		"do7||| REPLICA|20||28|false|true|0|false|do7", "do8|{#} TERRAFORM|20|22-30|0|false|false|0|false|do8",
+		"do5|<> BALANCE|8||0|false|true|10|false|do5", "do6|@@ CANARY|12|14-20|0|true|true|0|false|do6",
+		"do7||| REPLICA|20||28|false|true|0|false|do7", "do8|{#} TERRAFORM|20|28-38|0|false|false|0|false|do8",
 		"fs1|</> SNACK|12||22|false|false|0|false|fs1", "fs2|$_ SCRIPT|12|16-22|0|false|false|0|false|fs2",
 		"fs3|:: PAGER|10||8|false|true|0|false|fs3", "fs4|? OVERFLOW|10||16|false|false|0|false|fs4",
 		"fs5|$$ FREELA|16|20-28|0|false|false|0|false|fs5", "fs6|++ CRUD|14||20|false|false|0|false|fs6",
@@ -330,11 +330,11 @@ func TestCatalog_ServesCombat(t *testing.T) {
 	hints := []string{
 		"corrige o bug · 14-20 dano", "expõe a fraqueza · crítico", "recupera 18 HP", "defende e recupera 3 SP",
 		"cura 26 HP", "expõe a fraqueza e recupera 4 SP", "cura 32 HP e recupera 8 SP",
-		"escudo · cura 8 HP", "recupera 16 SP", "auditoria · 18-24 dano", "cura 40 HP", "cura 45 HP e recupera 12 SP",
+		"escudo · cura 8 HP · 12-16 dano", "recupera 16 SP", "auditoria · 22-30 dano", "cura 40 HP", "cura 45 HP e recupera 12 SP",
 		"golpe forte · 18-24 dano", "query pesada · 24-32", "deadlock · 32-42",
 		"recupera 18 HP", "expõe a fraqueza · 10-14", "golpes paralelos · 34-42", "escuda e cura 8 HP", "sharding · 40-50",
 		"escuda e cura 10 HP", "escuda e cura 16 HP", "escuda e recupera 6 SP",
-		"cura 30 HP", "escuda e recupera 10 SP", "escuda e expõe a fraqueza", "escuda e cura 28 HP", "revida · 22-30 dano",
+		"cura 30 HP", "escuda e recupera 10 SP", "escuda, expõe fraqueza · 14-20", "escuda e cura 28 HP", "revida · 28-38 dano",
 		"cura 22 HP", "golpe · 16-22 dano", "escuda e cura 8 HP",
 		"cura 16 HP", "entrega · 20-28 dano", "cura 20 HP", "deploy na sexta · 28-38", "escuda, cura 20 HP e recupera 6 SP",
 		"especial · 40 dano, cura 60 HP e recupera 50 SP", "o deploy que resolve · 80 dano",
@@ -1523,16 +1523,16 @@ func TestCatalog_RegionPaths(t *testing.T) {
 func TestCatalog_Bosses(t *testing.T) {
 	cat := catalog.Default()
 	want := []catalog.Enemy{
-		{ID: "boss_vila", Region: "vila", Name: "SEGFAULT", Level: 5, HP: 95, SP: 70, Weakness: "ponteiro nulo", Drop: "null_shard", Glyph: "SEGV", Boss: true},
-		{ID: "boss_floresta", Region: "floresta", Name: "LOG INFINITO", Level: 7, HP: 110, SP: 75, Weakness: "tail -f", Drop: "log_essence", Glyph: "LOG~", Boss: true},
-		{ID: "boss_mercado", Region: "mercado", Name: "LEFT-PAD", Level: 9, HP: 130, SP: 80, Weakness: "versão travada", Drop: "corrupt_dep", Glyph: "PAD!", Boss: true},
-		{ID: "boss_caverna", Region: "caverna", Name: "HEISENBUG", Level: 12, HP: 165, SP: 85, Weakness: "log de debug", Drop: "wild_trace", Glyph: "???", Boss: true},
-		{ID: "boss_torre", Region: "torre", Name: "DEADLOCK SUPREMO", Level: 17, HP: 240, SP: 90, Weakness: "ordem de lock", Drop: "race_core", Glyph: "X|X", Boss: true},
-		{ID: "boss_nuvem", Region: "nuvem", Name: "KERNEL PANIC", Level: 25, HP: 330, SP: 100, Weakness: "reboot", Drop: "memory_crystal", Glyph: "PANIC", Boss: true},
+		{ID: "boss_vila", Region: "vila", Name: "SEGFAULT", Level: 5, HP: 95, SP: 70, Weakness: "ponteiro nulo", Drop: "null_shard", Glyph: "SEGV", Boss: true, Counter: []int{10, 18}, Victory: &catalog.VictoryReward{XP: 150, Coins: 70, Gems: 2}},
+		{ID: "boss_floresta", Region: "floresta", Name: "LOG INFINITO", Level: 7, HP: 110, SP: 75, Weakness: "tail -f", Drop: "log_essence", Glyph: "LOG~", Boss: true, Counter: []int{13, 22}, Victory: &catalog.VictoryReward{XP: 190, Coins: 90, Gems: 3}},
+		{ID: "boss_mercado", Region: "mercado", Name: "LEFT-PAD", Level: 9, HP: 130, SP: 80, Weakness: "versão travada", Drop: "corrupt_dep", Glyph: "PAD!", Boss: true, Counter: []int{16, 26}, Victory: &catalog.VictoryReward{XP: 240, Coins: 115, Gems: 4}},
+		{ID: "boss_caverna", Region: "caverna", Name: "HEISENBUG", Level: 12, HP: 165, SP: 85, Weakness: "log de debug", Drop: "wild_trace", Glyph: "???", Boss: true, Counter: []int{20, 32}, Victory: &catalog.VictoryReward{XP: 310, Coins: 150, Gems: 5}},
+		{ID: "boss_torre", Region: "torre", Name: "DEADLOCK SUPREMO", Level: 17, HP: 240, SP: 90, Weakness: "ordem de lock", Drop: "race_core", Glyph: "X|X", Boss: true, Counter: []int{26, 40}, Victory: &catalog.VictoryReward{XP: 420, Coins: 200, Gems: 7}},
+		{ID: "boss_nuvem", Region: "nuvem", Name: "KERNEL PANIC", Level: 25, HP: 330, SP: 100, Weakness: "reboot", Drop: "memory_crystal", Glyph: "PANIC", Boss: true, Counter: []int{34, 52}, Victory: &catalog.VictoryReward{XP: 600, Coins: 300, Gems: 12}},
 	}
 	for _, w := range want {
 		got, ok := cat.Enemy(w.ID)
-		if !ok || got != w {
+		if !ok || !reflect.DeepEqual(got, w) {
 			t.Errorf("enemy %s = %+v, want %+v", w.ID, got, w)
 		}
 	}

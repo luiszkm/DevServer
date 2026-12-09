@@ -2,8 +2,8 @@ import type { BattleEvent } from "./types";
 
 export type HeroAnim = "lunge" | "hit" | "cast" | "fall" | "flee" | "special";
 export type EnemyAnim = "lunge" | "hit" | "defeat";
-/** A 4-frame strip at `/art/fx/<id>.png`. */
-export type FxId = "slash" | "impact" | "code" | "data" | "bolt" | "scan" | "heal" | "shield" | "ship";
+/** A battle FX id: resolved via CAST_FX when present, or `/art/fx/<id>.png`. */
+export type FxId = "slash" | "impact" | "code" | "data" | "bolt" | "scan" | "heal" | "shield" | "ship" | "glitch" | "earth" | "ice" | "arc" | "vortex";
 export type Tone = "damage" | "crit" | "heal" | "sp" | "info" | "reward";
 export type Side = "hero" | "enemy";
 
@@ -17,20 +17,28 @@ export type Beat = {
   fx?: { id: FxId; on: Side };
   float?: { text: string; tone: Tone; on: Side; item?: string };
   shake?: boolean;
-  /** A limit command's hit: the long 128px strip and the gold stage flash. */
+  /** A limit command's hit: the long 128px strip, gold stage flash, and cut-in banner. */
   limit?: boolean;
+  limitLabel?: string;
   heroHp?: number;
   enemyHp?: number;
   ms: number;
 };
 
-// Damage commands grouped by skill tree; anything else lands a plain slash.
+// Damage commands grouped by skill identity; anything else lands a plain slash.
 const COMMAND_FX: Record<string, FxId> = {
   fix: "slash",
+  fe6: "arc",
   be1: "data",
   be2: "data",
   be3: "data",
+  be5: "glitch",
+  be6: "bolt",
+  be8: "vortex",
+  do8: "earth",
   fs2: "data",
+  fs5: "code",
+  fs7: "vortex",
 };
 
 export function fxOf(command?: string): FxId {
@@ -57,6 +65,7 @@ export function beatOf(e: BattleEvent, limitLabel?: string): Beat {
           float: { text: `-${n} ${limitLabel}!`, tone: "crit", on: "enemy" },
           shake: true,
           limit: true,
+          limitLabel,
           enemyHp: -n,
           ms: LIMIT_MS,
         };

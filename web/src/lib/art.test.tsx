@@ -291,7 +291,7 @@ describe("catalog art on disk", () => {
     return { legend: s.legend, counts };
   }
   // Tones are counted by colour, not by name: some palette names share a hex (leaf.3 = grass.3).
-  const PALETTE = JSON.parse(readFileSync(`${ROOT}.claude/skills/pixel-assets/references/palette.json`, "utf8")) as Record<string, string[] | string>;
+  const PALETTE = JSON.parse(readFileSync(`${ROOT}web/art/palette.json`, "utf8")) as Record<string, string[] | string>;
   const toHex = (key: string) => {
     const [ramp, index] = key.split(".");
     return (PALETTE[ramp] as string[])[Number(index ?? 0)].toLowerCase();

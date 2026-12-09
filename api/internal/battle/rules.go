@@ -157,6 +157,9 @@ func EndTurn(st *State, p *player.Player, shield bool, r Rules, rnd Rand) Outcom
 	if st.EnemyHP <= 0 {
 		st.Status = "won"
 		v := c.Victory
+		if r.Enemy.Victory != nil {
+			v = *r.Enemy.Victory
+		}
 		levels := player.GainXP(p, v.XP)
 		p.Coins += v.Coins
 		p.Gems += v.Gems
@@ -175,7 +178,11 @@ func EndTurn(st *State, p *player.Player, shield bool, r Rules, rnd Rand) Outcom
 		}
 		return out
 	}
-	counter := c.Counter[0] + rnd.IntN(c.Counter[1]-c.Counter[0]+1)
+	ctr := c.Counter
+	if len(r.Enemy.Counter) == 2 {
+		ctr = r.Enemy.Counter
+	}
+	counter := ctr[0] + rnd.IntN(ctr[1]-ctr[0]+1)
 	if shield {
 		counter = Shielded(counter)
 	}

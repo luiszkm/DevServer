@@ -59,6 +59,7 @@ describe("beatOf", () => {
       float: { text: `-${event.amount} SHIP IT!`, tone: "crit", on: "enemy" },
       shake: true,
       limit: true,
+      limitLabel: "SHIP IT",
       enemyHp: -event.amount!,
       ms: 1200,
     });
@@ -72,10 +73,17 @@ describe("beatOf", () => {
 describe("fxOf", () => {
   it.each<[string | undefined, FxId]>([
     ["fix", "slash"],
+    ["fe6", "arc"],
     ["be1", "data"],
     ["be2", "data"],
     ["be3", "data"],
+    ["be5", "glitch"],
+    ["be6", "bolt"],
+    ["be8", "vortex"],
+    ["do8", "earth"],
     ["fs2", "data"],
+    ["fs5", "code"],
+    ["fs7", "vortex"],
     ["fe1", "slash"],
     ["f1", "slash"],
     ["b1", "slash"],

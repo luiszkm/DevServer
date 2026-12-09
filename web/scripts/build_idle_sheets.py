@@ -19,9 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from slice_cast import Raster, _crop_box, _opaque_box, is_light_checker, knock_out, load_raster, save_png  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-IDLE = ROOT / "web" / "public" / "rendered" / "idle"
+IDLE = ROOT / "art-sources" / "rendered" / "idle"
 REF = IDLE / "ref"
-OUT = ROOT / "web" / "public" / "rendered"
+OUT = ROOT / "art-sources" / "rendered"
 GAP = 64
 PAD = 32
 

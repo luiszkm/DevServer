@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Slice web/public/rendered sheets into transparent PNGs under web/public/cast.
+"""Slice art-sources/rendered sheets into transparent WebPs under web/public/cast.
 
 The checkerboard baked into the JPEGs is not an alpha channel. Light-gray pixels
 that reach the image edge are cleared, so interior whites (shoes, highlights) stay.
 A strip or a row of effects is grouped by drawing, so a spark stays with the
-pose it belongs to and a wide laptop is not sliced on a column line. Pillow is used to decode JPEG and write PNG; it is not a web or api dependency.
+pose it belongs to and a wide laptop is not sliced on a column line. Pillow is used to decode JPEG/PNG and write WebP; it is not a web or api dependency.
 """
 
 from __future__ import annotations
@@ -16,9 +16,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SHEETS = ROOT / "web" / "cast" / "sheets.json"
-RENDERED = ROOT / "web" / "public" / "rendered"
+RENDERED = ROOT / "art-sources" / "rendered"
 OUT = ROOT / "web" / "public" / "cast"
 MANIFEST = ROOT / "web" / "cast" / "manifest.json"
+# 2x Retina cap for arena cast (CAST_HEIGHT = 176px) and scene plates.
+MAX_CELL_H = 384
+MAX_PLATE_H = 960
+WEBP_QUALITY = 88
 
 # Sum of absolute channel deltas for a flat corner (the dark slime sheet).
 KEY_TOL = 48
@@ -461,10 +465,30 @@ def slice_sheet(im: Raster, sheet: dict) -> list[dict]:
     return [_row(ids[0], frame, 1, frame.w, frame.h, sheet["file"])]
 
 
+def resize_cast(image: Raster, frames: int, cell_w: int, cell_h: int, max_h: int) -> tuple[Raster, int, int]:
+    """Downscale each frame independently so cell_h <= max_h without bleeding across frame edges."""
+    if cell_h <= max_h:
+        return image, cell_w, cell_h
+    from PIL import Image
+
+    scale = max_h / cell_h
+    new_w = max(1, round(cell_w * scale))
+    new_h = max_h
+    pil = Image.frombytes("RGBA", (image.w, image.h), bytes(image.px))
+    out = Image.new("RGBA", (new_w * frames, new_h), (0, 0, 0, 0))
+    for i in range(frames):
+        cell = pil.crop((i * cell_w, 0, (i + 1) * cell_w, cell_h))
+        resized = cell.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        out.paste(resized, (i * new_w, 0))
+    return Raster(out.width, out.height, bytearray(out.tobytes())), new_w, new_h
+
+
 def _row(id_: str, image: Raster, frames: int, cell_w: int, cell_h: int, source: str) -> dict:
+    max_h = MAX_PLATE_H if id_.startswith("plate-") else MAX_CELL_H
+    image, cell_w, cell_h = resize_cast(image, frames, cell_w, cell_h, max_h)
     return {
         "id": id_,
-        "src": f"/cast/{id_}.png",
+        "src": f"/cast/{id_}.webp",
         "w": image.w,
         "h": image.h,
         "frames": frames,
@@ -479,6 +503,14 @@ def save_png(image: Raster, path: Path) -> None:
     from PIL import Image
 
     Image.frombytes("RGBA", (image.w, image.h), bytes(image.px)).save(path, "PNG")
+
+
+def save_webp(image: Raster, path: Path, quality: int = WEBP_QUALITY) -> None:
+    from PIL import Image
+
+    Image.frombytes("RGBA", (image.w, image.h), bytes(image.px)).save(
+        path, "WEBP", quality=quality, method=6
+    )
 
 
 def write_manifest(rows: list[dict], path: Path = MANIFEST) -> None:
@@ -511,7 +543,10 @@ def slice_all(spec: dict, rendered: Path = RENDERED) -> list[dict]:
 def emit(rows: list[dict]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for row in rows:
-        save_png(row["_image"], OUT / f"{row['id']}.png")
+        save_webp(row["_image"], OUT / f"{row['id']}.webp")
+        stale_png = OUT / f"{row['id']}.png"
+        if stale_png.exists():
+            stale_png.unlink()
     write_manifest(rows)
 
 

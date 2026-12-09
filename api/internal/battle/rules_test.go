@@ -86,3 +86,43 @@ func TestRules_SPBounds(t *testing.T) {
 		t.Errorf("plain then defeat: defeated %v sp %d, want true and 50", out.Defeated, st.SP)
 	}
 }
+
+func TestRules_EnemyCounterAndVictoryOverride(t *testing.T) {
+	c := catalog.Default()
+	boss, ok := c.Enemy("boss_nuvem")
+	if !ok {
+		t.Fatal("missing boss_nuvem in catalog")
+	}
+	r := battle.Rules{Combat: c.Combat, Enemy: boss}
+
+	// Boss counter uses boss.Counter ([34, 52]) rather than global [7, 14].
+	p := &player.Player{HP: 200, HPMax: 200, XPMax: 500}
+	st := &battle.State{EnemyHP: 100, SP: 50, SPMax: 50}
+	out := battle.EndTurn(st, p, false, r, &seq{0})
+	if len(out.Events) == 0 || out.Events[0].Amount != 34 || p.HP != 166 {
+		t.Fatalf("boss counter = %+v (hp %d), want 34 (hp 166)", out.Events, p.HP)
+	}
+
+	// Boss victory uses boss.Victory (600 XP, 300 coins, 12 gems) rather than global (90/40/1).
+	p = &player.Player{Level: 1, HP: 100, HPMax: 100, XPMax: 1000}
+	st = &battle.State{EnemyHP: 0, SP: 50, SPMax: 50}
+	out = battle.EndTurn(st, p, false, r, &seq{99, 99})
+	if !out.Won || p.XP != 600 || p.Coins != 300 || p.Gems != 12 {
+		t.Fatalf("boss victory = xp %d coins %d gems %d, want 600/300/12", p.XP, p.Coins, p.Gems)
+	}
+
+	// Vila enemy without overrides falls back to global CombatRules (7..14 counter, 90/40/1 victory).
+	vila, _ := c.Enemy("vila")
+	rv := battle.Rules{Combat: c.Combat, Enemy: vila}
+	p = &player.Player{Level: 1, HP: 100, HPMax: 100, XPMax: 1000}
+	st = &battle.State{EnemyHP: 60, SP: 50, SPMax: 50}
+	out = battle.EndTurn(st, p, false, rv, &seq{0})
+	if out.Events[0].Amount != 7 {
+		t.Fatalf("vila fallback counter = %d, want 7", out.Events[0].Amount)
+	}
+	st.EnemyHP = 0
+	battle.EndTurn(st, p, false, rv, &seq{99, 99})
+	if p.XP != 90 || p.Coins != 40 || p.Gems != 1 {
+		t.Fatalf("vila fallback victory = xp %d coins %d gems %d, want 90/40/1", p.XP, p.Coins, p.Gems)
+	}
+}

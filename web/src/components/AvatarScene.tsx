@@ -99,7 +99,7 @@ export function AvatarScene() {
         <span className="pixel avatar-sheet-title">AVATAR</span>
         <div className="avatar-sheet-top">
           <div className="avatar-preview">
-            <CastSprite id={castHeroId(player.body, "idle")} alt="herói" height={PORTRAIT_CAST_HEIGHT} className="avatar-hero" anim="idle" />
+            <CastSprite id={castHeroId(player.body, "idle")} alt="herói" height={PORTRAIT_CAST_HEIGHT} className="avatar-hero" anim="idle" skin={player.skin} />
           </div>
           <dl className="avatar-identity">
             <div><dt className="term">NOME</dt><dd className="pixel">{player.devName}</dd></div>
@@ -180,7 +180,7 @@ export function AvatarScene() {
             onClick={() => setPicked(e.id)}
           >
             {e.kind === "skin" ? (
-              <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="avatar-cell-sprite" />
+              <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="avatar-cell-sprite" skin={e.id} />
             ) : (
               <GameArt kind={e.kind} id={e.id} scale={2} alt={e.name} fallback={e.glyph} />
             )}

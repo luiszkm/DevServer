@@ -163,7 +163,7 @@ func TestShip_SpendsBar(t *testing.T) {
 	if powerOf(t, rec) != 0 {
 		t.Fatalf("power after ship = %d, want 0", powerOf(t, rec))
 	}
-	want := []eventJSON{{Type: "damage", Command: "ship", Amount: 80}, {Type: "counter", Amount: 7}}
+	want := []eventJSON{{Type: "damage", Command: "ship", Amount: 80}, {Type: "counter", Amount: 12}}
 	if !reflect.DeepEqual(got.Events, want) {
 		t.Fatalf("events = %+v, want %+v", got.Events, want)
 	}

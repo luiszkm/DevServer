@@ -1,51 +1,34 @@
 # Pipeline de Arte — DevServer
 
-## Novo fluxo (a partir de 2026-10-16)
+## Fluxo atual (Cast pintado em WebP 2× Retina)
 
-A skill `pixel-assets` foi **removida**. Os assets de alta fidelidade (herói, skills, bosses, mobs) são gerados via **Grok Imagine** no estilo dos key arts e organizados como PNGs em:
+As fontes brutas de arte ficam **fora** de `web/public/` para manter o bundle servido enxuto:
 
-```
-web/public/art/generated/
-├── hero/
-│   ├── male/
-│   │   ├── idle.png
-│   │   ├── walk.png
-│   │   ├── run.png
-│   │   ├── jump.png
-│   │   └── attack.png
-│   └── female/
-│       ├── idle.png
-│       ├── walk.png
-│       ├── run.png
-│       └── attack.png
-├── skills/
-│   ├── furia-do-codigo.png
-│   ├── tempestade-de-dados.png
-│   ├── bencao-do-backup.png
-│   ├── furto-de-banda.png
-│   └── apocalipse-elemental.png
-├── mobs/
-│   ├── slime-roxo.png
-│   ├── slime-verde.png
-│   ├── mascote-github.png
-│   ├── mascote-python.png
-│   └── robo.png
-└── boss/
-    └── kernel-panic.png
-```
+- `art-sources/rendered/`: folhas/frames gerados (JPEGs e PNGs de recorte).
+- `art-sources/keyarts/`: keyarts de referência usados para inspeção e design.
+- `web/public/keyart.png`: único keyart servido em runtime (tela inicial `TitleScene`).
 
-### Status atual
-- Skill removida.
-- README e este documento atualizados.
-- Set completo de referências **aprovado** e pronto para ser colocado nas pastas acima.
-- As imagens geradas estão disponíveis na conversa do projeto para download e organização.
+### Geração do Cast (`web/public/cast/*.webp`)
 
-### Como finalizar a integração
-1. Baixe as imagens aprovadas da conversa.
-2. Renomeie e coloque em `web/public/art/generated/` seguindo a estrutura.
-3. Commit e push.
-4. Atualize as referências no front conforme necessário.
+1. Coloque novos frames/folhas em `art-sources/rendered/` e registre a entrada em `web/cast/sheets.json`.
+2. Para strips de herói ou ciclos de idle, rode os montadores auxiliares:
+   ```bash
+   python3 web/scripts/build_hero_sheets.py
+   python3 web/scripts/build_idle_sheets.py
+   ```
+3. Gere os WebPs finais e o manifesto (`web/cast/manifest.json`):
+   ```bash
+   python3 web/scripts/slice_cast.py
+   ```
+   - `slice_cast.py` remove o fundo, empacota os frames em células iguais, redimensiona frame a frame para o teto **2× Retina** (`384px` de altura para sprites/FX; `960px` para plates) sem vazamento entre bordas e exporta em **WebP** (`quality=88, method=6`).
+4. Valide o pipeline:
+   ```bash
+   python3 -m unittest web/scripts/test_slice_cast.py
+   cd web && npx vitest run src/lib/cast.test.tsx
+   ```
 
-## Como usar no jogo
-- Use `className="pixelated"` e escalas inteiras.
-- Para strips de animação, use CSS sprite ou recorte os frames.
+## UI, ícones e pixel art legado (`web/public/art/`)
+
+- Ícones `16×16`, tiles `32×32`, chrome 9-slice (`ui-*.png`) e backgrounds `320×180` ficam em `web/public/art/` com specs em `web/art/` e paleta compartilhada em `web/art/palette.json`.
+- Em cenas de combate, chefes (`boss: true`) usam `BOSS_CAST_HEIGHT` (`216px`) e mobs comuns usam `CAST_HEIGHT` (`176px`).
+- Skins do avatar (`neon`, `shadow`, `golden`) são aplicadas via `data-skin` no `CastSprite`.

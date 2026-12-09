@@ -36,21 +36,21 @@ async function openCreate(page: Page, className = "BACKEND") {
 test("picked colours are saved and the painted hero stays", async ({ page }) => {
   await openCreate(page);
   await page.locator('[data-body="masculino"]').click();
-  await expect(page.locator('[data-body="masculino"] img')).toHaveAttribute("src", "/cast/hero-m-idle.png");
+  await expect(page.locator('[data-body="masculino"] img')).toHaveAttribute("src", "/cast/hero-m-idle.webp");
   await page.locator('[data-option="tone_negra"]').click();
   await page.locator('[data-part="topColor"]').click();
   await page.locator('[data-option="top_vinho"]').click();
-  await expect(page.locator(".onboarding-hero")).toHaveAttribute("src", "/cast/hero-m-idle.png");
+  await expect(page.locator(".onboarding-hero")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
   await page.getByRole("button", { name: "CRIAR DEV" }).click();
   await expect(page.getByRole("banner", { name: "HUD" })).toContainText("LEVEL 1");
 
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.webp");
   expect(await player(page)).toMatchObject({ appearance: { tone: "tone_negra", topColor: "top_vinho" } });
 
   await page.reload();
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.webp");
   expect(await player(page)).toMatchObject({ appearance: { tone: "tone_negra", topColor: "top_vinho" } });
 });
 
@@ -63,7 +63,7 @@ test("equipped hoodie is saved and the painted hero stays", async ({ page }) => 
   await expect(page.getByRole("status")).toHaveText("ITEM COMPRADO E EQUIPADO");
 
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.webp");
   expect((await player(page)).equipment.torso).toBe("moletom");
 });
 
@@ -80,14 +80,14 @@ test("beard and glasses are saved and the painted hero stays", async ({ page }) 
   await expect(page.getByRole("banner", { name: "HUD" })).toContainText("LEVEL 1");
 
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.webp");
   expect(await player(page)).toMatchObject({
     appearance: { beard: "beard_cheia", glasses: "glasses_escuro", hairColor: "hair_ruivo" },
   });
 
   await page.reload();
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-m-idle.webp");
   expect(await player(page)).toMatchObject({
     appearance: { beard: "beard_cheia", glasses: "glasses_escuro", hairColor: "hair_ruivo" },
   });
@@ -96,12 +96,12 @@ test("beard and glasses are saved and the painted hero stays", async ({ page }) 
 test("a feminine dev uses the painted heroine and keeps the body", async ({ page }) => {
   await newDev(page, "feminino");
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-f-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-f-idle.webp");
   expect((await player(page)).body).toBe("feminino");
 
   await page.reload();
   await openAvatar(page);
-  expect(await previewSrc(page)).toBe("/cast/hero-f-idle.png");
+  expect(await previewSrc(page)).toBe("/cast/hero-f-idle.webp");
   expect((await player(page)).body).toBe("feminino");
   expect(page.getByRole("tab", { name: "VISUAL" })).toHaveCount(0);
 });
