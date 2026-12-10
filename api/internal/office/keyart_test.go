@@ -50,7 +50,7 @@ func (f *fixture) meLight() lightJSON {
 
 // rooms builds the expected room from "zone position furniture" entries.
 func rooms(entries ...string) string {
-	o := map[string][]*string{"parede": make([]*string, 8), "piso": make([]*string, 24)}
+	o := emptyOffice()
 	for _, e := range entries {
 		var zone, id string
 		var pos int
@@ -60,7 +60,7 @@ func rooms(entries ...string) string {
 	return room(o)
 }
 
-const basicoRoom = "parede 2 quadro,parede 5 relogio,piso 0 planta,piso 2 mesa,piso 3 laptop,piso 7 luminaria,piso 11 tapete"
+const basicoRoom = "quadro 2 quadro,quadro 4 relogio,planta 0 planta,mesa 0 mesa,notebook 0 laptop,decor 0 luminaria,tapete 0 tapete"
 
 // C7
 func TestCreatePlayer_OfficeLightDefault(t *testing.T) {
@@ -85,9 +85,9 @@ func TestLight_SetsAtComfort(t *testing.T) {
 	if got := f.okLight(f.setLight(map[string]string{"light": "natural"})).OfficeLight; got != "natural" {
 		t.Errorf("natural at comfort 0 = %q", got)
 	}
-	f.place("parede", 0, "neon")
-	f.place("piso", 0, "cadeira_gamer")
-	f.place("piso", 1, "mesa")
+	f.place("quadro", 0, "neon")
+	f.place("cadeira", 0, "cadeira_gamer")
+	f.place("mesa", 0, "mesa")
 	if got := f.okLight(f.setLight(map[string]string{"light": "quente"})).OfficeLight; got != "quente" {
 		t.Errorf("quente at comfort 30 = %q, want quente", got)
 	}
@@ -99,8 +99,8 @@ func TestLight_SetsAtComfort(t *testing.T) {
 // C9
 func TestLight_Locked(t *testing.T) {
 	f := newFixture(t)
-	f.place("parede", 0, "janela")
-	f.place("piso", 0, "setup2")
+	f.place("quadro", 0, "janela")
+	f.place("monitor", 0, "setup2")
 	before := f.snapshot()
 	rec := f.setLight(map[string]string{"light": "quente"})
 	f.status(rec, 409, "light_locked")
@@ -130,11 +130,11 @@ func TestLight_ValidationOrder(t *testing.T) {
 // C12
 func TestLight_KeptWhenComfortDrops(t *testing.T) {
 	f := newFixture(t)
-	f.place("parede", 0, "neon")
-	f.place("piso", 0, "cadeira_gamer")
-	f.place("piso", 1, "mesa")
+	f.place("quadro", 0, "neon")
+	f.place("cadeira", 0, "cadeira_gamer")
+	f.place("mesa", 0, "mesa")
 	f.okLight(f.setLight(map[string]string{"light": "quente"}))
-	if got := f.okLight(f.remove("piso", 1)).OfficeLight; got != "quente" {
+	if got := f.okLight(f.remove("mesa", 0)).OfficeLight; got != "quente" {
 		t.Errorf("after removing the mesa officeLight = %q, want quente", got)
 	}
 }
@@ -228,11 +228,11 @@ func TestTemplate_InstallsAndPays(t *testing.T) {
 	f2 := &fixture{t, f.env, f.env.NewPlayer(2, "DEV_02", "BACKEND")}
 	f2.sql(`UPDATE players SET coins = 9999, gems = 9999 WHERE github_user_id = 2`)
 	got = f2.okLight(f2.applyTemplate(map[string]string{"template": "conforto"}))
-	if got.Coins != 9619 || got.Gems != 9939 {
-		t.Errorf("conforto: coins %d gems %d, want 9619 and 9939", got.Coins, got.Gems)
+	if got.Coins != 9659 || got.Gems != 9939 {
+		t.Errorf("conforto: coins %d gems %d, want 9659 and 9939", got.Coins, got.Gems)
 	}
-	want := rooms("parede 1 prateleira", "parede 4 quadro", "parede 6 janela", "piso 0 estante", "piso 1 sofa", "piso 3 luminaria",
-		"piso 5 mesa", "piso 7 planta", "piso 10 tapete", "piso 12 puff", "piso 17 almofada")
+	want := rooms("quadro 0 prateleira", "quadro 2 quadro", "quadro 3 janela", "estante 0 estante", "sofa 0 sofa", "decor 0 luminaria",
+		"mesa 0 mesa", "planta 0 planta", "tapete 0 tapete", "decor 1 almofada")
 	if g := room(got.Office); g != want {
 		t.Errorf("conforto room = %s, want %s", g, want)
 	}
@@ -242,7 +242,7 @@ func TestTemplate_InstallsAndPays(t *testing.T) {
 func TestTemplate_SkipsSamePiece(t *testing.T) {
 	f := newFixture(t)
 	f.balance(0, 1000)
-	f.place("piso", 2, "mesa")
+	f.place("mesa", 0, "mesa")
 	got := f.okLight(f.applyTemplate(map[string]string{"template": "basico"}))
 	if got.Coins != 790 {
 		t.Errorf("coins %d, want 790 (1000 - 210)", got.Coins)
@@ -262,7 +262,7 @@ func TestTemplate_CellOccupied(t *testing.T) {
 		t.Run(occupant, func(t *testing.T) {
 			f := newFixture(t)
 			f.balance(1000, 1000)
-			f.place("piso", 2, occupant)
+			f.place("mesa", 0, occupant)
 			before := f.snapshot()
 			f.status(f.applyTemplate(map[string]string{"template": "basico"}), 409, "cell_occupied")
 			f.unchanged(before)
@@ -279,8 +279,8 @@ func TestTemplate_BalanceBoundary(t *testing.T) {
 	}{
 		{"basico", 0, 269, "not_enough_coins"},
 		{"basico", 0, 270, ""},
-		{"conforto", 59, 380, "not_enough_gems"},
-		{"conforto", 60, 380, ""},
+		{"conforto", 59, 340, "not_enough_gems"},
+		{"conforto", 60, 340, ""},
 	} {
 		t.Run(fmt.Sprintf("%s_%d_%d", tc.template, tc.coins, tc.gems), func(t *testing.T) {
 			f := newFixture(t)
@@ -312,10 +312,12 @@ func TestTemplate_Rejects(t *testing.T) {
 func TestTemplate_ValidationOrder(t *testing.T) {
 	f := newFixture(t)
 	f.balance(0, 0)
-	f.place("piso", 2, "planta")
+	f.place("quadro", 2, "poster")
 	f.status(f.applyTemplate("{"), 422, "invalid_body")
 	f.status(f.applyTemplate(map[string]string{"template": "x"}), 422, "unknown_template")
 	f.status(f.applyTemplate(map[string]string{"template": "basico"}), 409, "cell_occupied")
+	f.remove("quadro", 2)
+	f.place("quadro", 0, "prateleira")
 	f.status(f.applyTemplate(map[string]string{"template": "conforto"}), 409, "not_enough_coins")
 }
 

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ServerPage from "@/app/(game)/server/page";
+import { RACK_CAST_BOX, SERVER_ROBO_CAST_HEIGHT } from "@/lib/cast";
 import type { Catalog, Player } from "@/lib/types";
 import { CATALOG, RACK, json, mockFetch, player, rack } from "@/test/helpers";
 import { GameContext } from "./GameContext";
@@ -86,8 +87,8 @@ describe("ServerScene", () => {
       slot(i).querySelector(".server-slot-note")?.textContent,
     ];
     expect(read(0)).toEqual(["-", "SLOT 01 VAZIO", "livre"]);
-    expect(read(1)).toEqual(["/art/icon/rack-gpu.png", "GPU EDGE", "power +40"]);
-    expect(read(2)).toEqual(["/art/icon/rack-ssd.png", "SSD NVME", "power +12 · uptime +8"]);
+    expect(read(1)).toEqual(["/cast/rack-gpu.webp", "GPU EDGE", "power +40"]);
+    expect(read(2)).toEqual(["/cast/rack-ssd.webp", "SSD NVME", "power +12 · uptime +8"]);
     expect(read(3)[0]).toBe("?");
     expect(read(4)).toEqual(["-", "SLOT 05 VAZIO", "livre"]);
     expect(read(5)).toEqual(["-", "SLOT 06 VAZIO", "livre"]);
@@ -103,12 +104,12 @@ describe("ServerScene", () => {
       card(id).querySelector(".server-card-price")?.textContent,
     ];
     expect(cardIds().map((id) => read(id!))).toEqual([
-      ["/art/icon/rack-cpu.png", "CPU 8-CORE", "power +25", "80C"],
-      ["/art/icon/rack-ram.png", "RAM 32GB", "ram +30", "60C"],
-      ["/art/icon/rack-ssd.png", "SSD NVME", "power +12 · uptime +8", "70C"],
-      ["/art/icon/rack-cache.png", "CACHE REDIS", "power +18", "90C"],
-      ["/art/icon/rack-lb.png", "LOAD BALANCER", "uptime +20", "120C"],
-      ["/art/icon/rack-gpu.png", "GPU EDGE", "power +40", "150C"],
+      ["/cast/rack-cpu.webp", "CPU 8-CORE", "power +25", "80C"],
+      ["/cast/rack-ram.webp", "RAM 32GB", "ram +30", "60C"],
+      ["/cast/rack-ssd.webp", "SSD NVME", "power +12 · uptime +8", "70C"],
+      ["/cast/rack-cache.webp", "CACHE REDIS", "power +18", "90C"],
+      ["/cast/rack-lb.webp", "LOAD BALANCER", "uptime +20", "120C"],
+      ["/cast/rack-gpu.webp", "GPU EDGE", "power +40", "150C"],
     ]);
     expect(card("lb").style.opacity).toBe("0.45");
     expect(card("gpu").style.opacity).toBe("0.45");
@@ -256,15 +257,16 @@ describe("ServerScene", () => {
   });
 
   // game-art C27
-  it("rack art", () => {
-    renderServer(player({ rack: rack({ 1: "gpu", 3: "quantum" }) }));
+  it("rack art uses high-density cast sprites and falls back for unmapped ids", () => {
+    const { unmount } = renderServer(player({ rack: rack({ 1: "gpu", 3: "quantum" }) }));
     const glyph = (i: number) => slot(i).querySelector(".server-slot-glyph") as HTMLElement;
 
     const gpu = glyph(1).querySelector("img")!;
-    expect(gpu.getAttribute("src")).toBe("/art/icon/rack-gpu.png");
+    expect(gpu.getAttribute("src")).toBe("/cast/rack-gpu.webp");
     expect(gpu.getAttribute("alt")).toBe("");
-    expect(gpu.getAttribute("width")).toBe("32");
-    expect(gpu).toHaveClass("pixelated");
+    expect(Number(gpu.getAttribute("width"))).toBeLessThanOrEqual(RACK_CAST_BOX);
+    expect(Number(gpu.getAttribute("height"))).toBeLessThanOrEqual(RACK_CAST_BOX);
+    expect(gpu).toHaveClass("cast-sprite");
     expect(glyph(1)).toHaveStyle({ background: "#45b7ff" });
     expect(glyph(1).textContent).not.toContain("#");
 
@@ -276,17 +278,34 @@ describe("ServerScene", () => {
     for (const k of RACK.components) {
       const box = card(k.id).querySelector(".server-card-glyph") as HTMLElement;
       const img = box.querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/rack-${k.id}.png`);
+      expect(img.getAttribute("src")).toBe(`/cast/rack-${k.id}.webp`);
       expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(RACK_CAST_BOX);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(RACK_CAST_BOX);
+      expect(img).toHaveClass("cast-sprite");
       expect(box).toHaveStyle({ background: k.color });
       expect(box.textContent).not.toContain(k.glyph);
     }
 
-    fireEvent.error(gpu);
+    unmount();
+    const customCatalog: Catalog = {
+      ...CATALOG,
+      rack: {
+        ...RACK,
+        components: [{ ...RACK.components[0], id: "tpu", glyph: "##", color: "#45b7ff" }],
+      },
+    };
+    render(
+      <GameContext.Provider value={{ player: player({ rack: rack({ 1: "tpu" }) }), catalog: customCatalog, setPlayer: vi.fn() }}>
+        <ServerPage />
+      </GameContext.Provider>,
+    );
+    const tpu = glyph(1).querySelector("img")!;
+    expect(tpu.getAttribute("src")).toBe("/art/icon/rack-tpu.png");
+    expect(tpu).toHaveClass("pixelated");
+    fireEvent.error(tpu);
     expect(glyph(1).querySelector("img")).toBeNull();
-    expect(glyph(1).textContent).toBe("#");
+    expect(glyph(1).textContent).toBe("##");
     expect(glyph(1)).toHaveStyle({ background: "#45b7ff" });
   });
 
@@ -334,8 +353,9 @@ describe("ServerScene robot", () => {
   it("robot beside the terminal", () => {
     renderServer(player({ rack: rack() }));
     const robot = screen.getByRole("img", { name: "robô" });
-    expect(robot.getAttribute("src")).toBe("/art/sprite/mob-robo.png");
-    expect(robot.getAttribute("width")).toBe("64");
+    expect(robot.getAttribute("src")).toBe("/cast/mob-robo.webp");
+    expect(robot.getAttribute("height")).toBe(String(SERVER_ROBO_CAST_HEIGHT));
+    expect(robot).toHaveAttribute("data-anim", "idle");
   });
 });
 

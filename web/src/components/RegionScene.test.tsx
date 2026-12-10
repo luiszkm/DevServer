@@ -35,8 +35,10 @@ describe("RegionScene", () => {
   it("region map opens the first node", () => {
     renderRegion("floresta");
     const map = document.querySelector(".region-map") as HTMLElement;
-    expect(map.style.backgroundImage.replace(/"/g, "")).toBe("url(/art/background/region-floresta.png)");
+    expect(map.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/plate-region-floresta.webp)");
     expect(document.querySelectorAll("[data-node]")).toHaveLength(5);
+    expect(document.querySelectorAll(".region-stage-chip")).toHaveLength(5);
+    expect(screen.getByText("0/5 etapas")).toBeInTheDocument();
     expect(button("floresta-1")).toBeEnabled();
     for (const id of ["floresta-2", "floresta-3", "floresta-4", "floresta-5"]) expect(button(id)).toBeDisabled();
     expect(node("floresta-5").querySelector('img[src="/art/icon/ic-crown.png"]')).not.toBeNull();

@@ -4,7 +4,25 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import manifest from "../../cast/manifest.json";
 import sheets from "../../cast/sheets.json";
-import { CAST_ENEMY, CAST_FX, castBattlePose, castById, castHeroId, castMapPose } from "./cast";
+import {
+  CAST_ENEMY,
+  CAST_FX,
+  CAST_GEAR,
+  CAST_ITEM,
+  CAST_OFFICE,
+  CAST_OFFICE_TEMPLATE,
+  CAST_RACK,
+  CAST_SKILL,
+  castBattlePose,
+  castBox,
+  castById,
+  castFitHeight,
+  castHeroId,
+  castMapPose,
+  castRackArtId,
+  castShopArtId,
+  castSkillArtId,
+} from "./cast";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -29,7 +47,8 @@ describe("cast catalog", () => {
   });
 
   it("battle maps only name catalog ids", () => {
-    for (const id of Object.values(CAST_ENEMY)) expect(castById(id).frames).toBe(4);
+    for (const id of Object.values(CAST_ENEMY)) expect([1, 4]).toContain(castById(id).frames);
+    expect(Object.keys(CAST_ENEMY)).toHaveLength(15);
     for (const id of Object.values(CAST_FX)) expect(castById(id!).id).toBe(id);
     expect(castById("fx-fire").frames).toBe(4);
     expect(castById("fx-teleport").frames).toBe(4);
@@ -62,5 +81,63 @@ describe("cast catalog", () => {
     expect(castById(castHeroId("masculino", "attack")).frames).toBe(4);
     expect(castById(castHeroId("feminino", "interact")).frames).toBe(4);
     expect(castById(castHeroId("masculino", "run")).frames).toBe(4);
+  });
+
+  it("shop maps only name catalog ids and fit inside square boxes", () => {
+    for (const [id, castId] of Object.entries(CAST_ITEM)) {
+      expect(castShopArtId("item", id)).toBe(castId);
+      expect(castById(castId).frames).toBe(1);
+    }
+    for (const [id, castId] of Object.entries(CAST_GEAR)) {
+      expect(castShopArtId("gear", id)).toBe(castId);
+      expect(castById(castId).frames).toBe(1);
+    }
+    expect(castShopArtId("item", "unknown_loot")).toBeNull();
+    expect(castShopArtId("gear", "unknown_gear")).toBeNull();
+    expect(castById("npc-dev").frames).toBe(1);
+
+    for (const castId of [...Object.values(CAST_ITEM), ...Object.values(CAST_GEAR)]) {
+      const h = castFitHeight(castId, 44);
+      const box = castBox(castById(castId), h);
+      expect(box.height).toBeLessThanOrEqual(44);
+      expect(box.width).toBeLessThanOrEqual(44);
+      expect(Math.max(box.height, box.width)).toBeGreaterThanOrEqual(42);
+    }
+  });
+
+  it("skill map only names catalog ids and fits inside square boxes", () => {
+    for (const [id, castId] of Object.entries(CAST_SKILL)) {
+      expect(castSkillArtId(id)).toBe(castId);
+      const item = castById(castId);
+      const h = castFitHeight(castId, 42);
+      const box = castBox(item, h);
+      expect(box.height).toBeLessThanOrEqual(42);
+      expect(box.width).toBeLessThanOrEqual(42);
+    }
+    expect(castSkillArtId("unknown_skill")).toBeNull();
+  });
+
+  it("rack map only names catalog ids and fits inside square boxes", () => {
+    for (const [id, castId] of Object.entries(CAST_RACK)) {
+      expect(castRackArtId(id)).toBe(castId);
+      const item = castById(castId);
+      expect(item.frames).toBe(1);
+      const h = castFitHeight(castId, 42);
+      const box = castBox(item, h);
+      expect(box.height).toBeLessThanOrEqual(42);
+      expect(box.width).toBeLessThanOrEqual(42);
+    }
+    expect(castRackArtId("unknown_rack")).toBeNull();
+    expect(castById("mob-robo").frames).toBe(1);
+  });
+
+  it("office maps only name catalog ids and templates exist", () => {
+    for (const castId of Object.values(CAST_OFFICE)) {
+      expect(castById(castId).frames).toBe(1);
+    }
+    for (const castId of Object.values(CAST_OFFICE_TEMPLATE)) {
+      expect(castById(castId).frames).toBe(1);
+    }
+    expect(castById("plate-office").frames).toBe(1);
   });
 });

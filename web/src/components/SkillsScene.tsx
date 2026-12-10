@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import { post } from "@/lib/api";
+import {
+  SKILL_BASE_CAST_BOX,
+  SKILL_DETAIL_CAST_BOX,
+  SKILL_NODE_CAST_BOX,
+  SKILL_SPECIAL_CAST_BOX,
+} from "@/lib/cast";
 import { baseCommands, classSpecial, classTree, inLoadout, levelOf, loadoutBonus, passiveText, skillLevel } from "@/lib/skills";
 import type { Command, Player, SkillNode } from "@/lib/types";
 import { GameArt } from "./GameArt";
@@ -103,7 +109,7 @@ export function SkillsScene() {
                 onClick={() => act("unequip", node)}
               >
                 <span className="pixel skill-glyph">
-                  <GameArt kind="skill" id={node.id} scale={2} alt="" fallback={node.glyph} />
+                  <GameArt kind="skill" id={node.id} scale={2} size={SKILL_NODE_CAST_BOX} alt="" fallback={node.glyph} className="skill-art-sprite" />
                 </span>
                 <span className="skill-slot-text">
                   <span className="pixel skill-name">{node.name}</span>
@@ -114,8 +120,15 @@ export function SkillsScene() {
           })}
           {special && (
             <div className="skill-slot skill-slot-special" data-special={special.id} data-ready={player.power >= power.max}>
-              <span className="pixel skill-special-tag">ESPECIAL</span>
-              <span className="pixel skill-name">{special.label}</span>
+              <div className="skill-special-head">
+                <span className="skill-special-glyph">
+                  <GameArt kind="skill" id={special.id} scale={2} size={SKILL_SPECIAL_CAST_BOX} alt="" fallback="" className="skill-art-sprite" />
+                </span>
+                <div className="skill-special-title">
+                  <span className="pixel skill-special-tag">ESPECIAL</span>
+                  <span className="pixel skill-name">{special.label}</span>
+                </div>
+              </div>
               <span className="term skill-special-hint">{special.hint}</span>
               <div className="bar skill-power-bar" aria-hidden="true">
                 <div style={{ width: `${(Math.min(player.power, power.max) / power.max) * 100}%`, background: "var(--yellow)" }} />
@@ -132,8 +145,13 @@ export function SkillsScene() {
           <div className="skills-base-list">
             {kit.map((c) => (
               <div key={c.id} className="skill-base" data-command={c.id}>
-                <span className="pixel skill-name">{c.label}</span>
-                <span className="term">{baseHint(c)}</span>
+                <span className="skill-base-glyph">
+                  <GameArt kind="skill" id={c.id} scale={2} size={SKILL_BASE_CAST_BOX} alt="" fallback="" className="skill-art-sprite" />
+                </span>
+                <div className="skill-base-text">
+                  <span className="pixel skill-name">{c.label}</span>
+                  <span className="term">{baseHint(c)}</span>
+                </div>
               </div>
             ))}
           </div>
@@ -180,7 +198,7 @@ export function SkillsScene() {
       >
         <button type="button" className="skill-node-main" onClick={() => setSelectedId(node.id)} aria-label={`ver ${node.name}`}>
           <span className="pixel skill-glyph">
-            <GameArt kind="skill" id={node.id} scale={2} alt="" fallback={node.glyph} />
+            <GameArt kind="skill" id={node.id} scale={2} size={SKILL_NODE_CAST_BOX} alt="" fallback={node.glyph} className="skill-art-sprite" />
           </span>
           {sparkled?.id === node.id && <FxOnce key={sparkled.key} id="sparkle" />}
           <span className="skill-text">
@@ -236,6 +254,9 @@ export function SkillsScene() {
     const cmd = catalog.commands.find((c) => c.skill === node.id);
     return (
       <div className="panel skills-detail" aria-label="detalhe da habilidade">
+        <span className="pixel skills-detail-glyph">
+          <GameArt kind="skill" id={node.id} scale={4} size={SKILL_DETAIL_CAST_BOX} alt="" fallback={node.glyph} className="skill-art-sprite" />
+        </span>
         <span className="pixel skill-name">{node.name}</span>
         <span className="term">{node.description}</span>
         {cmd && <span className="term skills-detail-cmd">{`${cmd.label} · ${cmd.hint} · ${cmd.cost} SP`}</span>}

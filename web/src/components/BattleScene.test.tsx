@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BugFightPage from "@/app/(game)/bug-fight/page";
+import { BATTLE_POTION_CAST_BOX, CAST_ENEMY, CAST_SKILL, castById } from "@/lib/cast";
 import type { Battle, BattleEvent, Catalog, Player } from "@/lib/types";
 import { CATALOG, ENEMIES, COMMANDS, REGIONS, json, mockFetch, player } from "@/test/helpers";
 import { GameContext } from "./GameContext";
@@ -109,7 +110,12 @@ describe("BattleScene", () => {
     for (const id of shown.filter((id) => !COMMANDS.find((c) => c.id === id)?.limit)) {
       const btn = grid.querySelector(`[data-command="${id}"]`)!;
       expect(btn).not.toBeNull();
-      expect(btn.querySelector("img")?.getAttribute("src")).toBe(`/art/icon/skill-${id}.png`);
+      const cast = castById(CAST_SKILL[id]);
+      if (cast.frames === 1) {
+        expect(btn.querySelector("img")?.getAttribute("src")).toBe(cast.src);
+      } else {
+        expect((btn.querySelector(".cast-strip") as HTMLElement).style.backgroundImage.replace(/"/g, "")).toBe(`url(${cast.src})`);
+      }
     }
     for (const id of shown) expect(command(id)).not.toBeNull();
     for (const id of hidden) expect(command(id)).toBeNull();
@@ -209,11 +215,11 @@ describe("BattleScene", () => {
     const hero = await screen.findByLabelText("dev em combate");
     expect(hero).toHaveTextContent("HP 80/100");
     expect(hero).toHaveTextContent("SP 40/50");
-    expect(potion("sp_potion").querySelector("img")).toHaveAttribute("src", "/art/icon/item-sp_potion.png");
+    expect(potion("sp_potion").querySelector("img")).toHaveAttribute("src", "/cast/item-sp_potion.webp");
     expect(potion("sp_potion").querySelector(".battle-potion-qty")).toHaveTextContent("2");
     expect(potion("sp_potion")).toHaveAttribute("aria-label", "POÇÃO DE CACHE x2");
     expect(potion("sp_potion")).not.toHaveTextContent("POÇÃO DE CACHE");
-    expect(potion("hp_potion").querySelector("img")).toHaveAttribute("src", "/art/icon/item-hp_potion.png");
+    expect(potion("hp_potion").querySelector("img")).toHaveAttribute("src", "/cast/item-hp_potion.webp");
     expect(potion("hp_potion").querySelector(".battle-potion-qty")).toHaveTextContent("0");
     expect(potion("hp_potion")).toHaveAttribute("aria-label", "POÇÃO DE MEMÓRIA x0");
     expect(potion("hp_potion")).not.toHaveTextContent("POÇÃO DE MEMÓRIA");
@@ -412,34 +418,63 @@ describe("BattleScene", () => {
     expect(items.map((b) => b.dataset.item)).toEqual(["sp_potion", "hp_potion"]);
     expect(items[0]).toHaveAttribute("aria-label", "POÇÃO DE CACHE x0");
     expect(items[1]).toHaveAttribute("aria-label", "POÇÃO DE MEMÓRIA x0");
-    expect(items[0].querySelector("img")).toHaveAttribute("src", "/art/icon/item-sp_potion.png");
-    expect(items[1].querySelector("img")).toHaveAttribute("src", "/art/icon/item-hp_potion.png");
+    expect(items[0].querySelector("img")).toHaveAttribute("src", "/cast/item-sp_potion.webp");
+    expect(items[1].querySelector("img")).toHaveAttribute("src", "/cast/item-hp_potion.webp");
     expect(document.querySelector('[data-item="boost_deploy"]')).toBeNull();
     expect(screen.queryByRole("button", { name: /ACELERADOR DE DEPLOY/ })).not.toBeInTheDocument();
   });
 
-  // game-art C7
-  it.each([
-    ["nuvem", "MEMORY LEAK ANCESTRAL", 128],
-  ])("enemy sprite (%s)", async (region, name, size) => {
-    mockFetch({ "POST /api/me/battle": startWith(battle({ region })) });
-    renderScene({ catalog: EVERY_ENEMY });
-    await screen.findByLabelText("inimigo");
-    const img = within(sprite()).getByRole("img");
-    expect(img.getAttribute("src")).toBe(`/art/sprite/enemy-${region}.png`);
-    expect(img.getAttribute("alt")).toBe(name);
-    expect(img.getAttribute("width")).toBe(String(size));
-    expect(img.getAttribute("height")).toBe(String(size));
-    expect(img).toHaveClass("pixelated");
+  // game-art C7: all 15 enemies render unique high-density painted cast sprites with variant metadata
+  it("every enemy and boss has a unique high-density cast sprite", () => {
+    const ids = Object.values(CAST_ENEMY);
+    expect(ids).toHaveLength(15);
+    expect(new Set(ids).size).toBe(15);
+    for (const id of ids) {
+      const item = castById(id);
+      expect(item.cellW, id).toBeGreaterThanOrEqual(200);
+      expect(item.cellH, id).toBeGreaterThanOrEqual(150);
+    }
   });
 
-  it("enemy sprite falls back to the glyph", async () => {
-    const stayed = battle({ enemy: "floresta", region: "floresta" });
+  it.each([
+    ["nuvem", "nuvem", "MEMORY LEAK ANCESTRAL", "spectral", false],
+    ["boss_torre", "torre", "DEADLOCK SUPREMO", "boss-crimson", true],
+    ["monstro", "caverna", "BUG DE PRODUÇÃO", undefined, false],
+  ])("enemy cast sprite (%s)", async (enemyId, region, name, variant, boss) => {
+    const customCatalog: Catalog = {
+      ...EVERY_ENEMY,
+      enemies: [
+        ...EVERY_ENEMY.enemies,
+        { id: "boss_torre", region: "torre", name: "DEADLOCK SUPREMO", level: 17, hp: 240, sp: 90, weakness: "ordem de lock", drop: "race_core", glyph: "X|X", boss: true },
+        { id: "monstro", region: "caverna", name: "BUG DE PRODUÇÃO", level: 9, hp: 100, sp: 65, weakness: "hotfix", drop: "wild_trace", glyph: "{>_<}" },
+      ],
+    };
+    mockFetch({ "POST /api/me/battle": startWith(battle({ enemy: enemyId, region })) });
+    renderScene({ catalog: customCatalog });
+    await screen.findByLabelText("inimigo");
+    const cast = castById(CAST_ENEMY[enemyId]);
+    const el = within(sprite()).getByRole("img", { name });
+    if (cast.frames === 1) {
+      expect(el.getAttribute("src")).toBe(cast.src);
+    } else {
+      expect((el as HTMLElement).style.backgroundImage.replace(/"/g, "")).toBe(`url(${cast.src})`);
+    }
+    const actor = document.querySelector(".battle-enemy-actor") as HTMLElement;
+    if (variant) expect(actor.dataset.variant).toBe(variant);
+    if (boss) expect(actor).toHaveClass("is-boss");
+  });
+
+  it("unmapped enemy sprite falls back to the glyph", async () => {
+    const customCatalog: Catalog = {
+      ...EVERY_ENEMY,
+      enemies: [...EVERY_ENEMY.enemies, { id: "ghost_bug", region: "floresta", name: "GHOST BUG", level: 5, hp: 60, sp: 50, weakness: "trace", drop: "log_essence", glyph: "(~.~)" }],
+    };
+    const stayed = battle({ enemy: "ghost_bug", region: "floresta" });
     mockFetch({
       "POST /api/me/battle": startWith(stayed),
-      "POST /api/me/battle/commands": turn(battle({ enemy: "floresta", region: "floresta", enemyHp: 50 }), [{ type: "damage", command: "fix", amount: 10 }]),
+      "POST /api/me/battle/commands": turn(battle({ enemy: "ghost_bug", region: "floresta", enemyHp: 50 }), [{ type: "damage", command: "fix", amount: 10 }]),
     });
-    renderScene({ catalog: EVERY_ENEMY });
+    renderScene({ catalog: customCatalog });
     await screen.findByLabelText("inimigo");
     fireEvent.error(sprite().querySelector("img")!);
     expect(sprite().querySelector("img")).toBeNull();
@@ -457,7 +492,7 @@ describe("BattleScene", () => {
     renderScene({ catalog: EVERY_ENEMY });
     await screen.findByLabelText("inimigo");
     const scene = document.querySelector("section.battle") as HTMLElement;
-    expect(scene.style.backgroundImage.replace(/"/g, "")).toBe(`url(/art/background/battle-${region}.png)`);
+    expect(scene.style.backgroundImage.replace(/"/g, "")).toBe(`url(/cast/plate-region-${region}.webp)`);
   });
 
   // game-art C9
@@ -468,16 +503,13 @@ describe("BattleScene", () => {
     await screen.findByLabelText("dev em combate");
     for (const [id, glyph] of [["sp_potion", "++"], ["hp_potion", "HP+"]]) {
       const img = potion(id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/item-${id}.png`);
+      expect(img.getAttribute("src")).toBe(`/cast/item-${id}.webp`);
       expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(BATTLE_POTION_CAST_BOX);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(BATTLE_POTION_CAST_BOX);
+      expect(img).toHaveClass("cast-sprite");
       expect(potion(id).textContent).not.toContain(glyph);
     }
-    fireEvent.error(potion("hp_potion").querySelector("img")!);
-    expect(potion("hp_potion").querySelector("img")).toBeNull();
-    expect(potion("hp_potion")).toHaveTextContent("HP+");
-    expect(potion("sp_potion").querySelector("img")).not.toBeNull();
   });
 });
 
@@ -584,7 +616,7 @@ describe("BattleScene turn playback", () => {
     expect(lines().at(-1)).toBe("< NULL SLIME devolve um stack trace: -9 HP");
     expect(heroActor()).toHaveClass("anim-hit");
     expect(enemyActor()).toHaveClass("anim-lunge");
-    expect(fx()!.dataset.fx).toBe("impact");
+    expect(fx()!.dataset.fx).toBe("glitch");
     expect(within(heroActor()).getByText("-9")).toBeInTheDocument();
     expect(screen.getByLabelText("dev em combate")).toHaveTextContent("HP 91/100");
     expect(command("fix")).toBeDisabled();
@@ -677,7 +709,7 @@ describe("BattleScene turn playback", () => {
     act(() => vi.advanceTimersByTime(1199));
     expect(fx()!.dataset.fx).toBe("ship");
     act(() => vi.advanceTimersByTime(1));
-    expect(fx()!.dataset.fx).toBe("impact");
+    expect(fx()!.dataset.fx).toBe("glitch");
     expect(document.querySelector(".battle-cutin")).toBeNull();
     expect(setPlayer).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(600));

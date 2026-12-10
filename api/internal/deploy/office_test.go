@@ -11,16 +11,24 @@ import (
 	"devserver/api/internal/catalog"
 )
 
-// furnish replaces the player's room with furniture on the floor, positions 0, 1, ...
+// furnish replaces the player's room with furniture placed in each item's catalog zone.
 func furnish(t *testing.T, env *apptest.Env, ids ...string) {
 	t.Helper()
 	ctx := context.Background()
 	if _, err := env.Pool.Exec(ctx, `DELETE FROM player_office`); err != nil {
 		t.Fatal(err)
 	}
-	for i, id := range ids {
+	nextPos := map[string]int{}
+	cat := catalog.Default()
+	for _, id := range ids {
+		item, ok := cat.FurnitureItem(id)
+		if !ok {
+			t.Fatalf("unknown furniture %q", id)
+		}
+		pos := nextPos[item.Zone]
+		nextPos[item.Zone] = pos + 1
 		if _, err := env.Pool.Exec(ctx, `INSERT INTO player_office (player_id, zone, position, furniture_id)
-			SELECT id, 'piso', $1, $2 FROM players`, i, id); err != nil {
+			SELECT id, $1, $2, $3 FROM players`, item.Zone, pos, id); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -79,8 +87,9 @@ func TestStart_OfficeCutsDuration(t *testing.T) {
 	check(env, c, "NV.1 no furniture", 1, nil, 900)
 	check(env, c, "NV.1 one setup2", 1, []string{"setup2"}, 855)
 	check(env, c, "NV.1 setup2 + rack", 1, []string{"setup2", "rack"}, 801)
-	check(env, c, "NV.1 8 setup2", 1, times("setup2", 8), 540)
-	check(env, c, "NV.4 8 setup2", 4, times("setup2", 8), 6480)
+	maxCut := []string{"setup2", "setup2", "setup2", "rack", "rack", "docker", "docker", "nuvem", "nuvem"}
+	check(env, c, "NV.1 capped 40%", 1, maxCut, 540)
+	check(env, c, "NV.4 capped 40%", 4, maxCut, 6480)
 
 	// Every real level is a multiple of 15 minutes, so rounding needs a 1-minute level.
 	short := apptest.NewWithCatalog(t, func(cat *catalog.Catalog) { cat.DeployLevels[0].Minutes = 1 })
@@ -104,12 +113,6 @@ func TestStart_OfficeBoostsXP(t *testing.T) {
 	} {
 		reset(t, env)
 		furnish(t, env, tc.furniture...)
-		if tc.furniture != nil && tc.furniture[len(tc.furniture)-1] == "kanban" {
-			// kanban hangs on the wall.
-			if _, err := env.Pool.Exec(context.Background(), `UPDATE player_office SET zone = 'parede', position = 0 WHERE furniture_id = 'kanban'`); err != nil {
-				t.Fatal(err)
-			}
-		}
 		setPlayer(t, env, "xp = 0, coins = 0, gems = 0")
 		t0 := env.Clock.Now()
 		if rec := start(env, c, "backend", 1); rec.Code != http.StatusCreated {
@@ -157,10 +160,10 @@ func TestDeploy_OfficeFrozenAtStart(t *testing.T) {
 			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
 		}
 	}
-	post("/api/me/office/piso/0/remove", nil)
-	post("/api/me/office/piso/0", map[string]string{"furniture": "mesa"})
-	for i := 1; i <= 8; i++ {
-		post(fmt.Sprintf("/api/me/office/piso/%d", i), map[string]string{"furniture": "setup2"})
+	post("/api/me/office/monitor/0/remove", nil)
+	post("/api/me/office/mesa/0", map[string]string{"furniture": "mesa"})
+	for i := 0; i < 3; i++ {
+		post(fmt.Sprintf("/api/me/office/monitor/%d", i), map[string]string{"furniture": "setup2"})
 	}
 	if ends, xp := job(t, env); !ends.Equal(endsBefore) || xp != xpBefore {
 		t.Fatalf("after moving furniture: ends %s xp %d, want %s and %d", stamp(ends), xp, stamp(endsBefore), xpBefore)

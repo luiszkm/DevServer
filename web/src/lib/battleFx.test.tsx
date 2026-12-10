@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beatOf, fxOf, type Beat, type FxId } from "./battleFx";
+import { beatOf, enemyCounterFx, fxOf, type Beat, type FxId } from "./battleFx";
 import type { BattleEvent } from "./types";
 
 describe("beatOf", () => {
@@ -67,6 +67,29 @@ describe("beatOf", () => {
 
   it("a limit label only changes damage beats", () => {
     expect(beatOf({ type: "heal", amount: 60 }, "HOT RELOAD")).toEqual(beatOf({ type: "heal", amount: 60 }));
+  });
+
+  it("boss counter uses cast animation, signature fx and screen shake", () => {
+    expect(beatOf({ type: "counter", amount: 28 }, undefined, { id: "boss_nuvem", boss: true })).toEqual({
+      hero: "hit",
+      enemy: "cast",
+      fx: { id: "code", on: "hero" },
+      float: { text: "-28", tone: "damage", on: "hero" },
+      shake: true,
+      heroHp: -28,
+      ms: 680,
+    });
+    expect(beatOf({ type: "counter", amount: 14, blocked: true }, undefined, { id: "boss_nuvem", boss: true })).toEqual({
+      hero: "hit",
+      enemy: "cast",
+      fx: { id: "shield", on: "hero" },
+      float: { text: "-14", tone: "damage", on: "hero" },
+      heroHp: -14,
+      ms: 680,
+    });
+    expect(enemyCounterFx("vila")).toBe("glitch");
+    expect(enemyCounterFx("boss_torre")).toBe("vortex");
+    expect(enemyCounterFx("unknown")).toBe("impact");
   });
 });
 

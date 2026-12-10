@@ -90,15 +90,43 @@ describe("AvatarScene", () => {
     const slots = within(screen.getByRole("group", { name: "slots" })).getAllByRole("button").map((b) => b.getAttribute("data-slot"));
     expect(slots).toEqual(CATALOG.gearSlots.map((s) => s.id));
     const slot = (id: string) => document.querySelector(`[data-slot="${id}"]`) as HTMLButtonElement;
-    expect(slot("acessorio").querySelector(".avatar-slot-glyph img")?.getAttribute("src")).toBe("/art/icon/gear-macbook.png");
+    expect(slot("acessorio").querySelector(".avatar-slot-glyph img")?.getAttribute("src")).toBe("/cast/gear-macbook.webp");
     expect(slot("acessorio").querySelector(".avatar-slot-label")).toHaveTextContent("MACBOOK PRO");
     for (const [id, name] of [
       ["cabeca", "CABEÇA"], ["oculos", "ÓCULOS"], ["brinco", "BRINCO"], ["colar", "COLAR"], ["torso", "TORSO"], ["cinto", "CINTO"],
       ["pernas", "PERNAS"], ["pe", "PÉ"], ["maos", "MÃOS"], ["bebida", "BEBIDA"],
     ]) {
-      expect(slot(id).querySelector(".avatar-slot-glyph")?.textContent).toBe("[ ]");
+      expect(slot(id).querySelector(".avatar-slot-glyph")?.textContent).toBe("+");
       expect(slot(id).querySelector(".avatar-slot-label")?.textContent).toBe(name);
     }
+  });
+
+  it("clicking a paper-doll slot filters EQUIP and toggles off", async () => {
+    renderAvatar(geared({ equipment: { acessorio: "macbook", bebida: "cafe", torso: null } }));
+    const slot = (id: string) => document.querySelector(`[data-slot="${id}"]`) as HTMLButtonElement;
+
+    // Filter by torso -> shows only moletom
+    await userEvent.click(slot("torso"));
+    expect(slot("torso")).toHaveAttribute("data-selected", "true");
+    expect(cells().map((c) => c.dataset.entry)).toEqual(["moletom"]);
+    expect(screen.getByRole("region", { name: "filtro de espaço" })).toHaveTextContent("FILTRO: TORSO (1)");
+
+    // Filter by an empty unowned slot -> shows empty state for that slot
+    await userEvent.click(slot("cabeca"));
+    expect(slot("cabeca")).toHaveAttribute("data-selected", "true");
+    expect(cells()).toHaveLength(0);
+    expect(within(detail()).getByText("SEM CABEÇA")).toBeInTheDocument();
+
+    // Clicking VER TODOS clears the filter
+    await userEvent.click(screen.getByRole("button", { name: "VER TODOS" }));
+    expect(screen.queryByRole("region", { name: "filtro de espaço" })).toBeNull();
+    expect(cells().map((c) => c.dataset.entry)).toEqual(["macbook", "cafe", "moletom"]);
+
+    // Clicking the same slot twice also toggles the filter off
+    await userEvent.click(slot("bebida"));
+    expect(cells().map((c) => c.dataset.entry)).toEqual(["cafe"]);
+    await userEvent.click(slot("bebida"));
+    expect(cells().map((c) => c.dataset.entry)).toEqual(["macbook", "cafe", "moletom"]);
   });
 
   // C37: unowned skins are not in the bag; an owned one equips from the SKINS tab.
@@ -269,31 +297,31 @@ describe("AvatarScene", () => {
   // game-art C11
   it("item art", async () => {
     renderAvatar(geared());
-    const cases: [string, string, string, string][] = [
-      ["POÇÕES", "sp_potion", "POÇÃO DE CACHE", "++"],
-      ["POÇÕES", "hp_potion", "POÇÃO DE MEMÓRIA", "HP+"],
-      ["POÇÕES", "boost_deploy", "ACELERADOR DE DEPLOY", ">>"],
-      ["LOOT", "null_shard", "FRAGMENTO NULL", "0x0"],
+    const cases: [string, string, string, string, string][] = [
+      ["POÇÕES", "sp_potion", "POÇÃO DE CACHE", "++", "/cast/item-sp_potion.webp"],
+      ["POÇÕES", "hp_potion", "POÇÃO DE MEMÓRIA", "HP+", "/cast/item-hp_potion.webp"],
+      ["POÇÕES", "boost_deploy", "ACELERADOR DE DEPLOY", ">>", "/cast/item-boost_deploy.webp"],
+      ["LOOT", "null_shard", "FRAGMENTO NULL", "0x0", "/art/icon/item-null_shard.png"],
     ];
-    for (const [bag, id, name, glyph] of cases) {
+    for (const [bag, id, name, glyph, src] of cases) {
       await userEvent.click(tab(bag));
       const img = cell(id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/item-${id}.png`);
+      expect(img.getAttribute("src")).toBe(src);
       expect(img.getAttribute("alt")).toBe(name);
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(48);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(48);
       expect(cell(id).textContent).not.toContain(glyph);
 
       await userEvent.click(cell(id));
       const head = detail().querySelector(".avatar-detail-head img")!;
-      expect(head.getAttribute("src")).toBe(`/art/icon/item-${id}.png`);
+      expect(head.getAttribute("src")).toBe(src);
       expect(head.getAttribute("alt")).toBe("");
-      expect(head.getAttribute("width")).toBe("32");
+      expect(Number(head.getAttribute("width"))).toBeLessThanOrEqual(60);
     }
-    await userEvent.click(tab("POÇÕES"));
-    fireEvent.error(cell("sp_potion").querySelector("img")!);
-    expect(cell("sp_potion").querySelector("img")).toBeNull();
-    expect(cell("sp_potion")).toHaveTextContent("++");
+    await userEvent.click(tab("LOOT"));
+    fireEvent.error(cell("null_shard").querySelector("img")!);
+    expect(cell("null_shard").querySelector("img")).toBeNull();
+    expect(cell("null_shard")).toHaveTextContent("0x0");
   });
 
   // game-art C17
@@ -303,36 +331,33 @@ describe("AvatarScene", () => {
     await userEvent.click(tab("EQUIP"));
     for (const [id, name, glyph] of [["macbook", "MACBOOK PRO", "[Mac]"], ["cafe", "CAFÉ EXPRESSO", "{C}"], ["moletom", "MOLETOM CONFORTÁVEL", "[[]]"]]) {
       const img = cell(id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/gear-${id}.png`);
+      expect(img.getAttribute("src")).toBe(`/cast/gear-${id}.webp`);
       expect(img.getAttribute("alt")).toBe(name);
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(48);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(48);
+      expect(img).toHaveClass("cast-sprite");
       expect(cell(id).textContent).not.toContain(glyph);
 
       await userEvent.click(cell(id));
       const head = detail().querySelector(".avatar-detail-head img")!;
-      expect(head.getAttribute("src")).toBe(`/art/icon/gear-${id}.png`);
+      expect(head.getAttribute("src")).toBe(`/cast/gear-${id}.webp`);
       expect(head.getAttribute("alt")).toBe("");
-      expect(head.getAttribute("width")).toBe("32");
+      expect(Number(head.getAttribute("width"))).toBeLessThanOrEqual(60);
     }
 
     const notebook = slot("acessorio").querySelector("img")!;
-    expect(notebook.getAttribute("src")).toBe("/art/icon/gear-macbook.png");
+    expect(notebook.getAttribute("src")).toBe("/cast/gear-macbook.webp");
     expect(notebook.getAttribute("alt")).toBe("");
-    expect(notebook.getAttribute("width")).toBe("32");
+    expect(Number(notebook.getAttribute("width"))).toBeLessThanOrEqual(32);
 
     await userEvent.click(tab("SKINS"));
     const skin = cell("shadow").querySelector("img")!;
     expect(skin.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     expect(cell("default").querySelector("img")!.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
     await userEvent.click(cell("shadow"));
-    expect(detail().querySelector(".avatar-detail-glyph")?.textContent).toBe("SKN");
-    expect(detail().querySelector(".avatar-detail-glyph img")).toBeNull();
-
-    // the notebook slot's label also carries ic-gear (assets-apply C13): the fallback is about the gear's own box
-    fireEvent.error(notebook);
-    expect(slot("acessorio").querySelector(".avatar-slot-glyph img")).toBeNull();
-    expect(slot("acessorio").querySelector(".avatar-slot-glyph")).toHaveTextContent("[Mac]");
+    const skinDetail = detail().querySelector(".avatar-detail-glyph img")!;
+    expect(skinDetail.getAttribute("src")).toBe("/cast/hero-m-idle.webp");
+    expect(skinDetail).toHaveAttribute("data-skin", "shadow");
   });
 });
 
@@ -340,7 +365,7 @@ describe("AvatarScene visual editor", () => {
   const partButton = (id: string) => document.querySelector(`[data-part="${id}"]`) as HTMLButtonElement;
   const optionButton = (id: string) => document.querySelector(`[data-option="${id}"]`) as HTMLButtonElement;
   const optionIds = () => [...document.querySelectorAll<HTMLElement>("[data-option]")].map((b) => b.dataset.option);
-  const hero = () => document.querySelector(".avatar-hero") as HTMLImageElement;
+  const hero = () => document.querySelector(".avatar-hero") as HTMLElement;
   const visual = (name: string) => within(screen.getByRole("region", { name: "detalhe do item" })).getByRole("button", { name });
   const status = () => screen.getByRole("status").textContent;
   const withToken = (overrides: Partial<Player> = {}) =>
@@ -381,17 +406,18 @@ describe("AvatarScene visual editor", () => {
     const saved = player({ devName: "SAVED" });
     const f = mockFetch({ "PUT /api/me/appearance": json(200, { player: saved }) });
     const { setPlayer } = await open();
-    const before = hero().getAttribute("src");
+    const before = hero().dataset.look;
+    expect(before).toBeTruthy();
     expect(visual("SALVAR")).toBeDisabled();
     expect(visual("DESFAZER")).toBeDisabled();
 
     await userEvent.click(optionButton("tone_negra"));
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "true");
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
+    expect(hero().dataset.look).not.toBe(before);
     expect(f.fn).not.toHaveBeenCalled();
     await userEvent.click(visual("DESFAZER"));
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "false");
-    expect(hero().getAttribute("src")).toBe(before);
+    expect(hero().dataset.look).toBe(before);
 
     await userEvent.click(optionButton("tone_negra"));
     await userEvent.click(partButton("hairColor"));
@@ -411,7 +437,7 @@ describe("AvatarScene visual editor", () => {
     const { setPlayer } = await open(withToken({ gems: 30 }));
     await userEvent.click(partButton("hair"));
     await userEvent.click(optionButton("hair_moicano"));
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
+    expect(hero().dataset.look).toContain("hair-moicano");
     expect(visual("SALVAR")).toBeDisabled();
     expect(screen.getByText("compre MOICANO para salvar.")).toBeInTheDocument();
     await userEvent.click(visual("COMPRAR · 30 GEMS"));
@@ -452,8 +478,19 @@ describe("AvatarScene visual editor", () => {
     expect(status()).toBe(text);
     expect(setPlayer).not.toHaveBeenCalled();
     expect(visual("SALVAR")).toBeEnabled();
-    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
+    expect(hero().dataset.look).toContain("#3a1e10");
     expect(optionButton("tone_negra")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("VISUAL button toggles editor and returns to painted hero", async () => {
+    renderAvatar();
+    expect(screen.queryByRole("region", { name: "editor visual" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "VISUAL" }));
+    expect(screen.getByRole("region", { name: "editor visual" })).toBeInTheDocument();
+    expect(hero().tagName).toBe("CANVAS");
+    await userEvent.click(screen.getByRole("button", { name: "VOLTAR" }));
+    expect(screen.queryByRole("region", { name: "editor visual" })).not.toBeInTheDocument();
+    expect(hero().getAttribute("src")).toBe("/cast/hero-m-idle.webp");
   });
 
   it("USAR on the redesign token opens the editor", async () => {
@@ -518,7 +555,7 @@ describe("AvatarScene body", () => {
     await userEvent.click(document.querySelector('[data-part="hair"]') as HTMLButtonElement);
     const hair = [...document.querySelectorAll<HTMLElement>("[data-option]")].map((b) => b.dataset.option);
     expect(hair).toEqual(expect.arrayContaining(["hair_rabo", "hair_trancas", "hair_franja", "hair_longo"]));
-    expect(document.querySelector(".avatar-hero")).toHaveAttribute("src", "/cast/hero-f-idle.webp");
+    expect(document.querySelector(".avatar-hero")).toHaveAttribute("data-look", expect.stringContaining("body-f.png"));
   });
 
   it("masculino shows the beard and not the feminine hair", async () => {
@@ -579,7 +616,7 @@ describe("AvatarScene applied assets", () => {
     renderAvatar(player({ notebook: { level: 7, rarity: "epico", upgrades: { cpu_turbo: 0, bateria: 0, ssd_nvme: 0, rede_5g: 0 } } }));
     const link = screen.getByRole("link", { name: /NOTEBOOK/ });
     expect(link).toHaveAttribute("href", "/notebook");
-    expect(link.querySelector("img")?.getAttribute("src")).toBe("/art/sprite/notebook-epico.png");
+    expect(link.querySelector("img")?.getAttribute("src")).toBe("/cast/notebook-epico.webp");
     expect(link).toHaveTextContent("ÉPICO");
     expect(link).toHaveTextContent("NV 7");
     expect(document.querySelector('[data-slot="notebook"]')).toBeNull();

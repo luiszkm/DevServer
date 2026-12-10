@@ -17,7 +17,7 @@ func (f *fixture) furnish(placed ...[3]any) {
 // C25 (office, boundary)
 func TestTurn_OfficeSPRegen(t *testing.T) {
 	f := newFixture(t)
-	f.furnish([3]any{"piso", 0, "cadeira_gamer"}, [3]any{"piso", 1, "cafeteira"})
+	f.furnish([3]any{"cadeira", 0, "cadeira_gamer"}, [3]any{"estante", 0, "cafeteira"})
 	f.start()
 	f.env.Rand.Push(6, 0)
 	if got := f.turn(f.cmd("fix")); got.Battle.SP != 48 || got.Player.HP <= 0 {
@@ -62,9 +62,9 @@ func TestEndTurn_SPRegenBonus(t *testing.T) {
 func TestBattle_OfficeLeavesCombatStats(t *testing.T) {
 	f := newFixture(t)
 	f.furnish(
-		[3]any{"piso", 0, "mesa"}, [3]any{"piso", 1, "cadeira_gamer"}, [3]any{"piso", 2, "setup2"},
-		[3]any{"piso", 3, "rack"}, [3]any{"piso", 4, "cafeteira"}, [3]any{"piso", 5, "estante"},
-		[3]any{"parede", 0, "kanban"},
+		[3]any{"mesa", 0, "mesa"}, [3]any{"cadeira", 0, "cadeira_gamer"}, [3]any{"monitor", 0, "setup2"},
+		[3]any{"tech", 0, "rack"}, [3]any{"estante", 0, "cafeteira"}, [3]any{"estante", 1, "estante"},
+		[3]any{"quadro", 0, "kanban"},
 	)
 	st := f.start()
 	if st.Battle.SP != 50 || st.Battle.SPMax != 50 || st.Player.HPMax != 100 {

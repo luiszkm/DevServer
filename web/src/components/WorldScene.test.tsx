@@ -153,7 +153,7 @@ describe("WorldScene", () => {
       expect(marker(r.id).textContent).toBe("");
     }
     const map = container.querySelector(".world-map") as HTMLElement;
-    expect(map.style.backgroundImage.replace(/"/g, "")).toBe("url(/art/background/world.png)");
+    expect(map.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/plate-world.webp)");
 
     // The current marker also carries the flag (assets C34): the fallback is about the region's own icon.
     fireEvent.error(marker("vila").querySelector("img")!);
@@ -172,6 +172,17 @@ describe("WorldScene", () => {
     }
     expect(marker("floresta")).toHaveClass("here");
     expect(marker("floresta").style.filter).toBe("");
+  });
+
+  it("shows campaign progression bar, routes, rail, and boss preview", async () => {
+    renderWorld(player({ level: 5, region: "floresta", progress: { vila: 5, floresta: 2 } }));
+    expect(screen.getByText("7/30 fases · 1/6 chefes")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "progresso da campanha" })).toHaveAttribute("aria-valuenow", "23");
+    expect(document.querySelectorAll(".world-route")).toHaveLength(5);
+    expect(document.querySelectorAll("[data-rail-region]")).toHaveLength(6);
+    const dialog = await openPanel("FLORESTA DE LOGS");
+    expect(within(dialog).getByText("2/5")).toBeInTheDocument();
+    expect(within(dialog).getByText(/CHEFE ·/)).toBeInTheDocument();
   });
 });
 

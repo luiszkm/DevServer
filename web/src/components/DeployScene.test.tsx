@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeployPage from "@/app/(game)/deploy/page";
+import { CAST_DEPLOY, DEPLOY_TYPE_CAST_BOX, castById } from "@/lib/cast";
 import type { Catalog, DeployJob, Player } from "@/lib/types";
 import { CATALOG, DEPLOY_LEVELS, json, mockFetch, player } from "@/test/helpers";
 import { GameContext } from "./GameContext";
@@ -369,21 +370,17 @@ describe("DeployScene", () => {
       const button = screen.getByRole("button", { name: t.name });
       expect(button).toHaveAccessibleName(t.name);
       const img = button.querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/deploy-${t.id}.png`);
+      expect(img.getAttribute("src")).toBe(castById(CAST_DEPLOY[t.id]).src);
       expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(DEPLOY_TYPE_CAST_BOX);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(DEPLOY_TYPE_CAST_BOX);
+      expect(img).toHaveClass("cast-sprite");
       const name = button.querySelector(".deploy-type-name")!;
       expect(name.textContent).toBe(t.name);
       expect(button.textContent).not.toContain(t.glyph);
       // the icon comes before the name
       expect(name.firstElementChild!.contains(img)).toBe(true);
     }
-    const backend = typeButton("BACKEND");
-    fireEvent.error(backend.querySelector("img")!);
-    expect(backend.querySelector("img")).toBeNull();
-    expect(backend.querySelector(".deploy-type-name")).toHaveTextContent("$_");
-    expect(backend).toHaveAccessibleName("BACKEND");
   });
 });
 
@@ -469,8 +466,8 @@ describe("DeployScene scene", () => {
   it("scene background", () => {
     mockFetch({ "GET /api/me/deploys": list([]) });
     renderScene();
-  const section = document.querySelector("section.scene") as HTMLElement;
-    expect(section.style.backgroundImage.replace(/"/g, "")).toBe("url(/art/background/scene-dia.png)");
+    const section = document.querySelector("section.scene") as HTMLElement;
+    expect(section.style.backgroundImage.replace(/"/g, "")).toBe("url(/cast/plate-deploy.webp)");
   });
 });
 

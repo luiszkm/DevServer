@@ -3,7 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api";
 import { beatOf, type Beat, type FxId } from "@/lib/battleFx";
-import { BOSS_CAST_HEIGHT, CAST_ENEMY, CAST_FX, CAST_HEIGHT, castBattlePose, castById, castFxItem, castFxStyle, castHeroId } from "@/lib/cast";
+import {
+  BATTLE_POTION_CAST_BOX,
+  BATTLE_SKILL_CAST_BOX,
+  BOSS_CAST_HEIGHT,
+  CAST_ENEMY,
+  CAST_ENEMY_VARIANT,
+  CAST_FX,
+  CAST_HEIGHT,
+  castBattlePose,
+  castById,
+  castFxItem,
+  castFxStyle,
+  castHeroId,
+} from "@/lib/cast";
 import { eventText } from "@/lib/battleLog";
 import { baseCommands, classSpecial, commandForSkill, levelOf, skillLevel } from "@/lib/skills";
 import type { Battle, BattleEvent, Command, Player } from "@/lib/types";
@@ -14,6 +27,11 @@ import { useGame } from "./GameContext";
 
 // Whole-number zoom per native enemy size, so every enemy fits the 180x150 sprite box.
 const ENEMY_SCALE: Record<number, number> = { 32: 4, 48: 3, 64: 2 };
+const BATTLE_PLATES = new Set(["vila", "floresta", "mercado", "caverna", "torre", "nuvem"]);
+
+function battleBg(region: string) {
+  return BATTLE_PLATES.has(region) ? `/cast/plate-region-${region}.webp` : `/art/background/battle-${region}.png`;
+}
 
 type TurnResponse = { battle: Battle | null; player: Player; events: BattleEvent[] };
 type Shown = { heroHp?: number; enemyHp?: number };
@@ -130,7 +148,7 @@ export function BattleScene() {
     let enemyHp = battle.enemyHp;
     let at = 0;
     events.forEach((e, i) => {
-      const b = beatOf(e, limitLabel(e));
+      const b = beatOf(e, limitLabel(e), enemy);
       heroHp = Math.min(player.hpMax, Math.max(0, heroHp + (b.heroHp ?? 0)));
       enemyHp = Math.max(0, enemyHp + (b.enemyHp ?? 0));
       const hp = { heroHp, enemyHp };
@@ -179,14 +197,25 @@ export function BattleScene() {
   const blocked = (c: Command) => pending || !active || (battle?.sp ?? 0) < c.cost || (!!c.limit && !ready);
   const fire = (c: Command) => act("/api/me/battle/commands", { command: c.id });
 
+  const currentEnemy = battle ? enemyOf(battle) : undefined;
+  const isBossFight = !!currentEnemy?.boss;
+
   return (
     <section
       className="scene battle"
       aria-label="BUG FIGHT"
-      style={battle ? { backgroundImage: `url(/art/background/battle-${battle.region}.png)` } : undefined}
+      data-region={battle?.region}
+      data-boss={isBossFight ? "true" : undefined}
+      style={battle ? { backgroundImage: `url(${battleBg(battle.region)})` } : undefined}
     >
       <div className="panel panel-wood battle-head">
         <span className="pixel">{battle ? `ENCONTRO · ${regionName(battle.region)}` : "ENCONTRO ENCERRADO"}</span>
+        {isBossFight && (
+          <span className="pixel battle-boss-pill">
+            <GameArt kind="ic" id="crown" scale={1} alt="" fallback="" className="inline-icon" />
+            CHEFE
+          </span>
+        )}
       </div>
       <div className="battle-body">
         <div className="battle-enemy">
@@ -201,15 +230,17 @@ export function BattleScene() {
             </div>
           )}
           {!active && (
-            <button type="button" className="btn btn-green" onClick={start}>
-              <GameArt kind="btn" id="play" scale={1} alt="" fallback="" className="inline-icon" />
-              NOVO ENCONTRO
-            </button>
-          )}
-          {battle?.status === "won" && battle.node && (
-            <a className="btn btn-dark" href={`/mundo/${battle.region}`}>
-              VOLTAR AO MAPA
-            </a>
+            <div className="battle-post-actions">
+              <button type="button" className="btn btn-green" onClick={start}>
+                <GameArt kind="btn" id="play" scale={1} alt="" fallback="" className="inline-icon" />
+                NOVO ENCONTRO
+              </button>
+              {battle?.status === "won" && battle.node && (
+                <a className="btn btn-dark" href={`/mundo/${battle.region}`}>
+                  VOLTAR AO MAPA
+                </a>
+              )}
+            </div>
           )}
         </div>
         <div className="battle-side">
@@ -244,7 +275,9 @@ export function BattleScene() {
                   disabled={blocked(c)}
                   onClick={() => fire(c)}
                 >
-                  <GameArt kind="skill" id={id} scale={2} alt="" fallback="" />
+                  <span className="battle-skill-glyph">
+                    <GameArt kind="skill" id={id} scale={2} size={BATTLE_SKILL_CAST_BOX} alt="" fallback="" className="skill-art-sprite" />
+                  </span>
                   <span className="battle-command-copy">
                     <span className="pixel">{c.label}</span>
                     <span className="term">{commandHint(c)}</span>
@@ -261,8 +294,13 @@ export function BattleScene() {
               disabled={blocked(special)}
               onClick={() => fire(special)}
             >
-              <span className="pixel">{special.label}</span>
-              <span className="term">{commandHint(special)}</span>
+              <span className="battle-skill-glyph battle-limit-glyph">
+                <GameArt kind="skill" id={special.id} scale={2} size={BATTLE_SKILL_CAST_BOX} alt="" fallback="" className="skill-art-sprite" />
+              </span>
+              <span className="battle-command-copy">
+                <span className="pixel">{special.label}</span>
+                <span className="term">{commandHint(special)}</span>
+              </span>
             </button>
           )}
           <div className="battle-base" aria-label="comandos base">
@@ -292,7 +330,9 @@ export function BattleScene() {
                 disabled={pending || !active || qty(i.id) === 0}
                 onClick={() => act("/api/me/battle/items", { item: i.id })}
               >
-                <GameArt kind="item" id={i.id} scale={2} alt="" fallback={i.glyph} />
+                <span className="battle-potion-glyph">
+                  <GameArt kind="item" id={i.id} scale={2} size={BATTLE_POTION_CAST_BOX} alt="" fallback={i.glyph} className="shop-art-sprite" />
+                </span>
                 <span className="battle-potion-qty term" aria-hidden="true">{qty(i.id)}</span>
               </button>
             ))}
@@ -338,13 +378,13 @@ export function BattleScene() {
     const hp = shown.enemyHp ?? battle.enemyHp;
     const pct = (hp / battle.enemyHpMax) * 100;
     return (
-      <div className="panel battle-enemy-card" aria-label="inimigo">
+      <div className={`panel battle-enemy-card${enemy.boss ? " is-boss" : ""}`} aria-label="inimigo">
         <div className="battle-enemy-row">
           <span className="pixel">{enemy.name}</span>
           <span className="term">{`Lv.${enemy.level}`}</span>
         </div>
         <div className="bar">
-          <div style={{ width: `${pct}%`, background: "var(--purple)" }} />
+          <div style={{ width: `${pct}%`, background: enemy.boss ? "linear-gradient(90deg, #e0466b, #b46cf0)" : "var(--purple)" }} />
         </div>
         <span className="term">{`HP ${hp}/${battle.enemyHpMax} · fraqueza: ${enemy.weakness}`}</span>
         {battle.status === "won" && (
@@ -377,10 +417,13 @@ export function BattleScene() {
           {effects("hero")}
           {beat?.hero === "lunge" && <FxOnce key={`dust-${beat.key}`} id="dust" className="fx-dust" />}
         </div>
-        <div className={`battle-actor battle-enemy-actor${enemy.boss ? " is-boss" : ""}${beat?.enemy ? ` anim-${beat.enemy}` : ""}${down ? " is-down" : ""}`}>
+        <div
+          className={`battle-actor battle-enemy-actor${enemy.boss ? " is-boss" : ""}${beat?.enemy ? ` anim-${beat.enemy}` : ""}${down ? " is-down" : ""}`}
+          data-variant={CAST_ENEMY_VARIANT[battle.enemy]}
+        >
           <div className="battle-sprite pixel">
             {CAST_ENEMY[battle.enemy] ? (
-              <CastSprite id={CAST_ENEMY[battle.enemy]} alt={enemy.name} height={enemy.boss ? BOSS_CAST_HEIGHT : CAST_HEIGHT} />
+              <CastSprite id={CAST_ENEMY[battle.enemy]} alt={enemy.name} height={enemy.boss ? BOSS_CAST_HEIGHT : CAST_HEIGHT} anim="idle" />
             ) : (
               <GameArt kind="enemy" id={battle.enemy} scale={ENEMY_SCALE[nativeSize("enemy", battle.enemy)]} alt={enemy.name} fallback={enemy.glyph} />
             )}

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import NotebookPage from "@/app/(game)/notebook/page";
+import { CAST_NBUP, CAST_NOTEBOOK, castById } from "@/lib/cast";
 import { CONNECTION_FAILED } from "@/lib/gear";
 import type { Player } from "@/lib/types";
 import { CATALOG, json, mockFetch, player } from "@/test/helpers";
@@ -39,8 +40,8 @@ function buttons() {
 describe("NotebookScene", () => {
   it("shows the notebook at its level", () => {
     renderNotebook(armed());
-    const img = document.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe("/art/sprite/notebook-raro.png");
+    const img = document.querySelector(".notebook-hero-sprite")!;
+    expect(img.getAttribute("src")).toBe(castById(CAST_NOTEBOOK.raro).src);
     expect(screen.getByText("NOTEBOOK RARO")).toBeInTheDocument();
     expect(screen.getByText("NÍVEL 4/10")).toBeInTheDocument();
     const bar = screen.getByRole("progressbar");
@@ -48,6 +49,11 @@ describe("NotebookScene", () => {
     expect(bar.getAttribute("aria-valuemax")).toBe("10");
     const lines = [...document.querySelectorAll(".notebook-stats li")].map((li) => li.textContent);
     expect(lines).toEqual(["PODER +5%", "VIDA +35", "SP +0", "REGEN SP +1"]);
+    // Next-level preview and rarity milestone strip
+    expect(screen.getByText(/próximo nível: \+1% DANO · \+5 HP/)).toBeInTheDocument();
+    const tiers = [...document.querySelectorAll(".notebook-tier")];
+    expect(tiers.map((t) => t.querySelector(".notebook-tier-name")?.textContent)).toEqual(["BÁSICO", "RARO", "ÉPICO", "LENDÁRIO"]);
+    expect(tiers[1]).toHaveClass("current");
   });
 
   it("APRIMORAR sends the intent and renders the answer", async () => {
@@ -120,8 +126,11 @@ describe("NotebookScene", () => {
     }));
     const cards = [...document.querySelectorAll(".notebook-card")];
     expect(cards.map((c) => c.querySelector(".pixel")?.textContent)).toEqual(["CPU TURBO", "BATERIA ESTENDIDA", "SSD NVME", "CONECTIVIDADE 5G"]);
-    expect(cards.map((c) => c.querySelector("img")?.getAttribute("src"))).toEqual([
-      "/art/icon/nbup-cpu_turbo.png", "/art/icon/nbup-bateria.png", "/art/icon/nbup-ssd_nvme.png", "/art/icon/nbup-rede_5g.png",
+    expect(cards.map((c) => c.querySelector(".notebook-card-icon img")?.getAttribute("src"))).toEqual([
+      castById(CAST_NBUP.cpu_turbo).src,
+      castById(CAST_NBUP.bateria).src,
+      castById(CAST_NBUP.ssd_nvme).src,
+      castById(CAST_NBUP.rede_5g).src,
     ]);
     const text = cards.map((c) => c.textContent);
     expect(text[0]).toContain(CATALOG.notebook.upgrades[0].description);

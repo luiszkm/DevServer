@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { post } from "@/lib/api";
+import { RACK_CAST_BOX, SERVER_ROBO_CAST_HEIGHT } from "@/lib/cast";
 import { CONNECTION_FAILED, canPay, insufficient, priceShort } from "@/lib/gear";
 import { effectsText, rackStats, slotLabel, statBonus, statValue } from "@/lib/rack";
 import type { Player, Price, RackComponent } from "@/lib/types";
@@ -105,7 +106,7 @@ export function ServerScene() {
                 onClick={() => tapSlot(i)}
               >
                 <span className="pixel server-slot-glyph" style={k ? { background: k.color } : undefined}>
-                  {k ? <GameArt kind="rack" id={k.id} scale={2} alt="" fallback={k.glyph} /> : id ? "?" : "-"}
+                  {k ? <GameArt kind="rack" id={k.id} scale={2} size={RACK_CAST_BOX} alt="" fallback={k.glyph} className="server-art-sprite" /> : id ? "?" : "-"}
                 </span>
                 <span className="pixel server-slot-name">{k ? k.name : id ? "" : `SLOT ${slotLabel(i)} VAZIO`}</span>
                 <span className="term server-slot-note">{k ? effectsText(k) : id ? "" : "livre"}</span>
@@ -131,7 +132,7 @@ export function ServerScene() {
                 >
                   <span className="server-card-head">
                     <span className="pixel server-card-glyph" style={{ background: k.color }}>
-                      <GameArt kind="rack" id={k.id} scale={2} alt="" fallback={k.glyph} />
+                      <GameArt kind="rack" id={k.id} scale={2} size={RACK_CAST_BOX} alt="" fallback={k.glyph} className="server-art-sprite" />
                     </span>
                     <span className="pixel server-card-name">{k.name}</span>
                   </span>
@@ -147,7 +148,7 @@ export function ServerScene() {
             </div>
           </div>
           <div className="server-terminal-row">
-            <GameArt kind="mob" id="robo" scale={2} alt="robô" fallback="" />
+            <GameArt kind="mob" id="robo" scale={2} size={SERVER_ROBO_CAST_HEIGHT} alt="robô" fallback="" className="server-robo-sprite" anim="idle" />
             <div className="panel server-terminal term" role="status">
               {message}
             </div>

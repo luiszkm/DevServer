@@ -4,8 +4,10 @@ package office
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
@@ -76,14 +78,36 @@ func (h *Handlers) Install(w http.ResponseWriter, r *http.Request) error {
 		return httpx.ErrUnknownFurniture
 	}
 	if f.Zone != c.zone {
-		if f.Zone == "parede" {
-			return httpx.ErrWrongZoneWall
+		if target, ok := h.Catalog.Zone(f.Zone); ok {
+			return &httpx.Error{
+				Status:  http.StatusUnprocessableEntity,
+				Code:    "wrong_zone",
+				Message: fmt.Sprintf("esse item vai no espaço %s", strings.ToLower(target.Name)),
+			}
 		}
 		return httpx.ErrWrongZoneFloor
 	}
 	return h.mutate(w, r, func(ctx context.Context, tx pgx.Tx, p *player.Player) error {
-		if p.Office[c.zone][c.position] != nil {
-			return httpx.ErrCellOccupied
+		cur := p.Office[c.zone][c.position]
+		if cur != nil {
+			if *cur == f.ID {
+				return httpx.ErrCellOccupied
+			}
+			// Replacing an existing model in this slot refunds half of the previous item before charging the new one.
+			if prev, ok := h.Catalog.FurnitureItem(*cur); ok {
+				refund := prev.Price.Amount / 2
+				if prev.Price.Currency == "gems" {
+					p.Gems += refund
+				} else {
+					p.Coins += refund
+				}
+			}
+			if err := player.Pay(p, f.Price); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, `UPDATE player_office SET furniture_id = $4 WHERE player_id = $1 AND zone = $2 AND position = $3`,
+				p.ID, c.zone, c.position, f.ID)
+			return err
 		}
 		if err := player.Pay(p, f.Price); err != nil {
 			return err

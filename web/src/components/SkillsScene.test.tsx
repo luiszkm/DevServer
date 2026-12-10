@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import SkillsPage from "@/app/(game)/skills/page";
+import { CAST_SKILL, SKILL_DETAIL_CAST_BOX, SKILL_NODE_CAST_BOX, castById } from "@/lib/cast";
 import type { Catalog, Player } from "@/lib/types";
 import { CATALOG, COMMANDS, SKILL_TREES, json, mockFetch, player } from "@/test/helpers";
 import { GameContext } from "./GameContext";
@@ -68,7 +69,13 @@ describe("SkillsScene tree", () => {
     expect(allNodes().map((n) => n.dataset.skill)).toEqual(ids);
     ids.forEach((id, j) => {
       const def = SKILL_TREES.find((t) => t.class === cls)!.nodes[j];
-      expect(node(id).querySelector(".skill-glyph img")?.getAttribute("src")).toBe(`/art/icon/skill-${id}.png`);
+      const cast = castById(CAST_SKILL[id]);
+      const glyph = node(id).querySelector(".skill-glyph")!;
+      if (cast.frames === 1) {
+        expect(glyph.querySelector("img")?.getAttribute("src")).toBe(cast.src);
+      } else {
+        expect((glyph.querySelector(".cast-strip") as HTMLElement).style.backgroundImage.replace(/"/g, "")).toBe(`url(${cast.src})`);
+      }
       expect(node(id)).toHaveTextContent(def.name);
       expect(node(id)).toHaveTextContent(def.description);
     });
@@ -145,7 +152,7 @@ describe("SkillsScene loadout", () => {
     expect(s[1]).toHaveTextContent("Nv 1 · +12% dano");
     expect(s[3]).toHaveTextContent("ENDPOINT");
     expect(s[3]).toHaveTextContent("Nv 2 · +12% dano");
-    expect(s[3].querySelector("img")?.getAttribute("src")).toBe("/art/icon/skill-be1.png");
+    expect(s[3].querySelector("img")?.getAttribute("src")).toBe(castById(CAST_SKILL.be1).src);
     expect(screen.getByText("LOADOUT 2/4")).toBeInTheDocument();
   });
 
@@ -284,18 +291,45 @@ describe("SkillsScene page and art", () => {
   });
 
   // game-art C18
-  it("skill art with glyph fallback", () => {
+  it("skill art uses high-density cast sprites and falls back to glyph for unmapped ids", () => {
     renderScene(backend(["be1", "be2"], ["be1", "be2"]));
     for (const n of SKILL_TREES.find((t) => t.class === "BACKEND")!.nodes) {
-      const img = node(n.id).querySelector(".skill-glyph img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/skill-${n.id}.png`);
-      expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      const cast = castById(CAST_SKILL[n.id]);
+      const glyph = node(n.id).querySelector(".skill-glyph")!;
+      if (cast.frames === 1) {
+        const img = glyph.querySelector("img")!;
+        expect(img.getAttribute("src")).toBe(cast.src);
+        expect(img.getAttribute("alt")).toBe("");
+        expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(SKILL_NODE_CAST_BOX);
+        expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(SKILL_NODE_CAST_BOX);
+        expect(img).toHaveClass("cast-sprite");
+      } else {
+        const strip = glyph.querySelector(".cast-strip") as HTMLElement;
+        expect(strip.style.backgroundImage.replace(/"/g, "")).toBe(`url(${cast.src})`);
+        expect(parseInt(strip.style.width, 10)).toBeLessThanOrEqual(SKILL_NODE_CAST_BOX);
+        expect(parseInt(strip.style.height, 10)).toBeLessThanOrEqual(SKILL_NODE_CAST_BOX);
+      }
     }
-    fireEvent.error(node("be2").querySelector(".skill-glyph img")!);
-    expect(node("be2").querySelector(".skill-glyph img")).toBeNull();
-    expect(node("be2").querySelector(".skill-glyph")).toHaveTextContent("[]");
+    const detailImg = document.querySelector(".skills-detail-glyph img")!;
+    expect(detailImg.getAttribute("src")).toBe(castById(CAST_SKILL.be1).src);
+    expect(Number(detailImg.getAttribute("height"))).toBeLessThanOrEqual(SKILL_DETAIL_CAST_BOX);
+
+    cleanup();
+    const customTree = {
+      ...SKILL_TREES.find((t) => t.class === "BACKEND")!,
+      nodes: [{ ...SKILL_TREES.find((t) => t.class === "BACKEND")!.nodes[0], id: "be_custom", glyph: "[]" }],
+    };
+    render(
+      <GameContext.Provider value={{ player: backend([], []), catalog: { ...CATALOG, skillTrees: [customTree] }, setPlayer: vi.fn() }}>
+        <SkillsPage />
+      </GameContext.Provider>,
+    );
+    const fallbackImg = node("be_custom").querySelector(".skill-glyph img")!;
+    expect(fallbackImg.getAttribute("src")).toBe("/art/icon/skill-be_custom.png");
+    expect(fallbackImg).toHaveClass("pixelated");
+    fireEvent.error(fallbackImg);
+    expect(node("be_custom").querySelector(".skill-glyph img")).toBeNull();
+    expect(node("be_custom").querySelector(".skill-glyph")).toHaveTextContent("[]");
   });
 
   // assets C39, assets-apply C11, C13

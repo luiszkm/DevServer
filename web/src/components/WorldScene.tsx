@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { post } from "@/lib/api";
-import { MAP_CAST_HEIGHT, castBox, castById, castFxStyle, castHeroId, castMapPose } from "@/lib/cast";
-import type { Player } from "@/lib/types";
+import { CAST_ENEMY, MAP_CAST_HEIGHT, castBox, castById, castFitHeight, castFxStyle, castHeroId, castMapPose } from "@/lib/cast";
+import type { Player, Region } from "@/lib/types";
 import { CastSprite } from "./CastSprite";
 import { GameArt } from "./GameArt";
 import { useGame } from "./GameContext";
 
-// Map positions are presentation only; the regions themselves come from the catalog.
+// Map positions are presentation only; aligned with the 6 landmarks painted on plate-world.webp.
 const POSITIONS: Record<string, { x: string; y: string }> = {
   vila: { x: "20%", y: "64%" },
   floresta: { x: "40%", y: "34%" },
@@ -36,6 +36,18 @@ function posOf(id: string) {
   return POSITIONS[id] ?? FALLBACK_POS;
 }
 
+function posNum(id: string) {
+  const p = posOf(id);
+  return { x: parseFloat(p.x), y: parseFloat(p.y) };
+}
+
+function regionProgress(player: Player, region: Region) {
+  const total = region.path?.length ?? 0;
+  const cleared = Math.min(player.progress?.[region.id] ?? 0, total);
+  const done = total > 0 && cleared >= total;
+  return { cleared, total, done };
+}
+
 export function WorldScene() {
   const { player, catalog, setPlayer } = useGame();
   const router = useRouter();
@@ -52,6 +64,20 @@ export function WorldScene() {
   const current = catalog.regions.find((r) => r.id === player.region);
   const focused = focus ? catalog.regions.find((r) => r.id === focus) : null;
   const heroPos = posOf(heroAt);
+
+  // Campaign-wide progression metrics.
+  const campaign = catalog.regions.reduce(
+    (acc, r) => {
+      const { cleared, total, done } = regionProgress(player, r);
+      acc.cleared += cleared;
+      acc.total += total;
+      if (done) acc.bosses += 1;
+      if (!acc.nextRegion && !done && player.level >= r.minLevel) acc.nextRegion = r;
+      return acc;
+    },
+    { cleared: 0, total: 0, bosses: 0, nextRegion: null as Region | null },
+  );
+  const campaignPct = campaign.total > 0 ? Math.round((campaign.cleared / campaign.total) * 100) : 0;
 
   useEffect(() => {
     setHeroAt(player.region);
@@ -100,25 +126,75 @@ export function WorldScene() {
 
   const mapPose = castMapPose(walking || pending);
 
+  // Build curved SVG routes connecting regions in catalog progression order.
+  const routes = catalog.regions.slice(0, -1).map((from, i) => {
+    const to = catalog.regions[i + 1];
+    const a = posNum(from.id);
+    const b = posNum(to.id);
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2 - (i % 2 === 0 ? 5 : -5);
+    const fromProg = regionProgress(player, from);
+    const toOpen = player.level >= to.minLevel;
+    const state = fromProg.done ? "done" : toOpen ? "open" : "locked";
+    return { key: `${from.id}-${to.id}`, d: `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`, state };
+  });
+
+  const focusedProg = focused ? regionProgress(player, focused) : null;
+  const focusedBossNode = focused?.path?.find((n) => n.boss) ?? focused?.path?.[focused.path.length - 1];
+  const focusedBoss = focusedBossNode ? catalog.enemies.find((e) => e.id === focusedBossNode.enemy) : undefined;
+  const focusedBossCast = focusedBoss ? CAST_ENEMY[focusedBoss.id] : undefined;
+
   return (
     <section className="scene world" aria-label="MUNDO">
-      <div className="world-map" style={{ backgroundImage: "url(/art/background/world.png)" }}>
+      <div className="panel panel-wood world-head">
+        <div className="world-head-left">
+          <span className="pixel world-head-title">MAPA DO MUNDO</span>
+          <span className="term world-head-stat">{`${campaign.cleared}/${campaign.total} fases · ${campaign.bosses}/${catalog.regions.length} chefes`}</span>
+        </div>
+        <div className="world-head-progress">
+          <div className="bar world-campaign-bar" role="progressbar" aria-label="progresso da campanha" aria-valuemin={0} aria-valuenow={campaignPct} aria-valuemax={100}>
+            <div style={{ width: `${campaignPct}%` }} />
+          </div>
+          <span className="pixel world-campaign-pct">{`${campaignPct}%`}</span>
+        </div>
+        {campaign.nextRegion ? (
+          <button
+            type="button"
+            className="world-objective-btn"
+            disabled={pending || walking}
+            onClick={() => goTo(campaign.nextRegion!.id)}
+          >
+            <span className="term">{`alvo: ${campaign.nextRegion.name}`}</span>
+          </button>
+        ) : (
+          <span className="pixel world-complete-badge">CAMPANHA 100%</span>
+        )}
+      </div>
+
+      <div className="world-map" style={{ backgroundImage: "url(/cast/plate-world.webp)" }}>
+        <svg className="world-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {routes.map((rt) => (
+            <path key={rt.key} d={rt.d} className={`world-route is-${rt.state}`} />
+          ))}
+        </svg>
+
         {catalog.regions.map((r) => {
           const pos = posOf(r.id);
           const here = r.id === player.region;
           const open = player.level >= r.minLevel;
           const selected = r.id === focus;
+          const prog = regionProgress(player, r);
           return (
             <div
               key={r.id}
-              className={`map-node${selected ? " selected" : ""}`}
+              className={`map-node${selected ? " selected" : ""}${prog.done ? " done" : ""}${!open ? " locked" : ""}`}
               style={{ left: pos.x, top: pos.y }}
               data-region={r.id}
               aria-current={here ? "location" : undefined}
             >
               <button
                 type="button"
-                className={`node-marker${here ? " here" : ""}`}
+                className={`node-marker${here ? " here" : ""}${prog.done ? " done" : ""}`}
                 style={open ? undefined : { filter: LOCKED }}
                 aria-label={r.name}
                 aria-pressed={selected}
@@ -139,9 +215,15 @@ export function WorldScene() {
                 />
               )}
               <span className={`pixel node-chip${here ? " here" : ""}`}>{r.name}</span>
+              {prog.total > 0 && (
+                <span className={`term node-progress${prog.done ? " done" : !open ? " locked" : ""}`}>
+                  {!open ? `NV ${r.minLevel}+` : prog.done ? "★ COMPLETA" : `${prog.cleared}/${prog.total}`}
+                </span>
+              )}
             </div>
           );
         })}
+
         <div
           className={`map-hero${walking ? " walking" : ""}${facingLeft ? " facing-left" : ""}`}
           style={{ left: heroPos.x, top: heroPos.y }}
@@ -152,6 +234,7 @@ export function WorldScene() {
         >
           <CastSprite id={castHeroId(player.body, mapPose)} alt="" anim={mapPose} skin={player.skin} height={MAP_CAST_HEIGHT} className={mapPose === "walk" ? "cast-walk" : undefined} />
         </div>
+
         {/* the campfire centre stays on the old 64px box: 50% - 128px, 50% + 196px */}
         <span
           className="fx-fire"
@@ -163,7 +246,9 @@ export function WorldScene() {
             top: `calc(50% + ${196 - FIRE_BOX.height / 2}px)`,
           }}
         />
+
         <div className="term world-current">{`região atual: ${current?.name ?? player.region}`}</div>
+
         {focused && (
           <aside className="world-panel panel" role="dialog" aria-label={focused.name}>
             <div className="region-head">
@@ -174,9 +259,46 @@ export function WorldScene() {
                 {focused.tag}
               </span>
               <span className="term">{`NÍVEL ${focused.minLevel}+`}</span>
+              {focusedProg && focusedProg.total > 0 && (
+                <span className={`term world-panel-prog${focusedProg.done ? " done" : ""}`}>
+                  {`${focusedProg.cleared}/${focusedProg.total}`}
+                </span>
+              )}
             </div>
             <span className="pixel region-name">{focused.name}</span>
             <span className="term region-desc">{focused.description}</span>
+
+            {focusedProg && focusedProg.total > 0 && (
+              <div className="world-panel-pips" aria-hidden="true">
+                {focused.path!.map((step, idx) => {
+                  const isDone = idx < focusedProg.cleared;
+                  const isNext = idx === focusedProg.cleared && player.level >= focused.minLevel;
+                  return (
+                    <span
+                      key={step.id}
+                      className={`world-panel-pip${isDone ? " done" : ""}${isNext ? " next" : ""}${step.boss ? " boss" : ""}`}
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            {focusedBoss && (
+              <div className="world-panel-boss">
+                {focusedBossCast && (
+                  <span className="world-boss-thumb">
+                    <CastSprite id={focusedBossCast} alt="" height={castFitHeight(focusedBossCast, 42)} />
+                  </span>
+                )}
+                <div className="world-boss-copy">
+                  <span className="pixel world-boss-label">{`CHEFE · ${focusedBoss.name}`}</span>
+                  <span className="term world-boss-meta">
+                    {`Lv.${focusedBoss.level} · ${focusedProg?.done ? "derrotado" : `fraqueza: ${focusedBoss.weakness}`}`}
+                  </span>
+                </div>
+              </div>
+            )}
+
             {message && focus === focused.id && (
               <p role="alert" className="term field-error">
                 {message}
@@ -205,6 +327,38 @@ export function WorldScene() {
             </div>
           </aside>
         )}
+      </div>
+
+      <div className="world-rail" role="region" aria-label="jornada das regiões">
+        {catalog.regions.map((r, idx) => {
+          const here = r.id === player.region;
+          const open = player.level >= r.minLevel;
+          const selected = r.id === focus;
+          const prog = regionProgress(player, r);
+          const pct = prog.total > 0 ? (prog.cleared / prog.total) * 100 : 0;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              className={`world-rail-card${here ? " here" : ""}${selected ? " selected" : ""}${prog.done ? " done" : ""}${!open ? " locked" : ""}`}
+              data-rail-region={r.id}
+              aria-label={`Ver região ${idx + 1}: ${r.name}`}
+              disabled={pending || walking}
+              onClick={() => goTo(r.id)}
+            >
+              <div className="world-rail-top">
+                <span className="pixel world-rail-num">{`${idx + 1}`}</span>
+                <span className="pixel world-rail-name">{r.name}</span>
+              </div>
+              <div className="world-rail-bar">
+                <div style={{ width: `${pct}%` }} />
+              </div>
+              <span className="term world-rail-meta">
+                {!open ? `Nv.${r.minLevel}+` : prog.done ? "Concluída" : here ? `${prog.cleared}/${prog.total} · aqui` : `${prog.cleared}/${prog.total} fases`}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

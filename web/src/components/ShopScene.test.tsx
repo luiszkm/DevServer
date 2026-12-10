@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import ShopPage from "@/app/(game)/loja/page";
 import { availableFor } from "@/lib/avatar";
+import { SHOP_CARD_CAST_BOX, SHOP_DETAIL_CAST_BOX, SHOP_NPC_CAST_HEIGHT } from "@/lib/cast";
 import type { Player } from "@/lib/types";
 import { CATALOG, GEAR, ITEMS, RECIPES, json, mockFetch, player } from "@/test/helpers";
 import { GameContext } from "./GameContext";
@@ -270,21 +271,32 @@ describe("ShopScene", () => {
     renderShop();
     for (const it of ITEMS.filter((i) => i.price)) {
       const img = card(it.id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/item-${it.id}.png`);
+      expect(img.getAttribute("src")).toBe(`/cast/item-${it.id}.webp`);
       expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(SHOP_CARD_CAST_BOX);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(SHOP_CARD_CAST_BOX);
+      expect(img).toHaveClass("cast-sprite");
       expect(card(it.id).textContent).not.toContain(it.glyph);
 
       await userEvent.click(await show(it.id));
       const big = detail().querySelector("img")!;
-      expect(big.getAttribute("src")).toBe(`/art/icon/item-${it.id}.png`);
+      expect(big.getAttribute("src")).toBe(`/cast/item-${it.id}.webp`);
       expect(big.getAttribute("alt")).toBe("");
-      expect(big.getAttribute("width")).toBe("64");
+      expect(Number(big.getAttribute("width"))).toBeLessThanOrEqual(SHOP_DETAIL_CAST_BOX);
+      expect(Number(big.getAttribute("height"))).toBeLessThanOrEqual(SHOP_DETAIL_CAST_BOX);
     }
-    fireEvent.error(card("hp_potion").querySelector("img")!);
-    expect(card("hp_potion").querySelector(".shop-glyph img")).toBeNull();
-    expect(card("hp_potion").querySelector(".shop-glyph")).toHaveTextContent("HP+");
+  });
+
+  // game-art C10 fallback for unmapped item id
+  it("unmapped item falls back to legacy GameArt", () => {
+    const customItem = { ...ITEMS.find((i) => i.id === "hp_potion")!, id: "mystery_potion", glyph: "??" };
+    renderShop(player(), vi.fn(), { ...CATALOG, items: [customItem] });
+    const img = card("mystery_potion").querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("/art/icon/item-mystery_potion.png");
+    expect(img).toHaveClass("pixelated");
+    fireEvent.error(img);
+    expect(card("mystery_potion").querySelector(".shop-glyph img")).toBeNull();
+    expect(card("mystery_potion").querySelector(".shop-glyph")).toHaveTextContent("??");
   });
 
   // game-art C16
@@ -293,21 +305,20 @@ describe("ShopScene", () => {
     await openTab("EQUIP");
     for (const g of GEAR) {
       const img = card(g.id).querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(`/art/icon/gear-${g.id}.png`);
+      expect(img.getAttribute("src")).toBe(`/cast/gear-${g.id}.webp`);
       expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("32");
-      expect(img).toHaveClass("pixelated");
+      expect(Number(img.getAttribute("width"))).toBeLessThanOrEqual(SHOP_CARD_CAST_BOX);
+      expect(Number(img.getAttribute("height"))).toBeLessThanOrEqual(SHOP_CARD_CAST_BOX);
+      expect(img).toHaveClass("cast-sprite");
       expect(card(g.id).textContent).not.toContain(g.glyph);
 
       await userEvent.click(await show(g.id));
       const big = detail().querySelector("img")!;
-      expect(big.getAttribute("src")).toBe(`/art/icon/gear-${g.id}.png`);
+      expect(big.getAttribute("src")).toBe(`/cast/gear-${g.id}.webp`);
       expect(big.getAttribute("alt")).toBe("");
-      expect(big.getAttribute("width")).toBe("64");
+      expect(Number(big.getAttribute("width"))).toBeLessThanOrEqual(SHOP_DETAIL_CAST_BOX);
+      expect(Number(big.getAttribute("height"))).toBeLessThanOrEqual(SHOP_DETAIL_CAST_BOX);
     }
-    fireEvent.error(card("macbook").querySelector("img")!);
-    expect(card("macbook").querySelector(".shop-glyph img")).toBeNull();
-    expect(card("macbook").querySelector(".shop-glyph")).toHaveTextContent("[Mac]");
   });
 });
 
@@ -327,12 +338,12 @@ describe("ShopScene forge", () => {
       "POÇÃO DE CACHE", "POÇÃO DE MEMÓRIA", "ACELERADOR DE DEPLOY", "CANECA DE LOGS", "MOLETOM STACK TRACE", "TECLADO RACE CONDITION",
     ]);
     const art: [string, string][] = [
-      ["forja_cache", "/art/icon/item-sp_potion.png"],
-      ["forja_memoria", "/art/icon/item-hp_potion.png"],
-      ["forja_acelerador", "/art/icon/item-boost_deploy.png"],
-      ["forja_caneca", "/art/icon/gear-caneca_log.png"],
-      ["forja_hoodie", "/art/icon/gear-hoodie_trace.png"],
-      ["forja_teclado", "/art/icon/gear-teclado_race.png"],
+      ["forja_cache", "/cast/item-sp_potion.webp"],
+      ["forja_memoria", "/cast/item-hp_potion.webp"],
+      ["forja_acelerador", "/cast/item-boost_deploy.webp"],
+      ["forja_caneca", "/cast/gear-caneca_log.webp"],
+      ["forja_hoodie", "/cast/gear-hoodie_trace.webp"],
+      ["forja_teclado", "/cast/gear-teclado_race.webp"],
     ];
     for (const [id, src] of art) {
       expect(within(forge).getByRole("button", { name: new RegExp(recipe(id).querySelector(".shop-card-name")!.textContent!) })).toBe(recipe(id));
@@ -371,7 +382,7 @@ describe("ShopScene forge", () => {
     const lines = within(within(detail()).getByRole("list", { name: "materiais" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(lines).toEqual(["NÚCLEO DE CONCORRÊNCIA 1/2", "CRISTAL DE MEMÓRIA 0/1", "STACK TRACE SELVAGEM 3/3"]);
     expect(within(detail()).getByText("custo: 150 COINS")).toBeInTheDocument();
-    expect(detail().querySelector("img")!.getAttribute("src")).toBe("/art/icon/gear-teclado_race.png");
+    expect(detail().querySelector("img")!.getAttribute("src")).toBe("/cast/gear-teclado_race.webp");
 
     await userEvent.click(await show("forja_cache"));
     expect(within(detail()).getByText("POÇÃO DE CACHE")).toBeInTheDocument();
@@ -562,8 +573,9 @@ describe("ShopScene npc", () => {
   it("npc with the tip bubble", () => {
     renderShop();
     const npc = screen.getByRole("img", { name: "lojista" });
-    expect(npc.getAttribute("src")).toBe("/art/sprite/npc-dev.png");
-    expect(npc.getAttribute("width")).toBe("64");
+    expect(npc.getAttribute("src")).toBe("/cast/npc-dev.webp");
+    expect(npc.getAttribute("height")).toBe(String(SHOP_NPC_CAST_HEIGHT));
+    expect(npc).toHaveAttribute("data-anim", "idle");
     expect(screen.getByText("FORJE GEAR COM OS DROPS DO BUG FIGHT!")).toBeInTheDocument();
   });
 });

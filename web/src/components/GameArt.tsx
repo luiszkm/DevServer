@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { castArtId, castFitHeight } from "@/lib/cast";
+import { CastSprite } from "./CastSprite";
 
 /**
  * A `kind` of game art (door 1): catalog kinds keyed by the catalog `id` (`enemy` by region), and the
  * asset sheet's kinds keyed by their fixed name.
  */
 export type ArtKind =
-  | "enemy" | "item" | "gear" | "skill" | "deploy" | "rack" | "office" | "region" | "hud" | "menu"
+  | "enemy" | "item" | "gear" | "skill" | "deploy" | "rack" | "office" | "notebook" | "nbup" | "region" | "hud" | "menu"
   | "btn" | "ic" | "medal" | "prop" | "build" | "mob" | "npc" | "extra";
 
-const SPRITE_KINDS: ArtKind[] = ["enemy", "prop", "build", "mob", "npc", "extra"];
+const SPRITE_KINDS: ArtKind[] = ["enemy", "notebook", "prop", "build", "mob", "npc", "extra"];
 
 // Sprites bigger than the 32x32 grid: the bosses, and the server hut (plan assumptions: native sizes).
 const BIG_SPRITES: Record<string, number> = {
@@ -33,7 +35,18 @@ export function nativeSize(kind: ArtKind, id: string) {
   return SPRITE_KINDS.includes(kind) ? (BIG_SPRITES[`${kind}-${id}`] ?? 32) : 16;
 }
 
-type Props = { kind: ArtKind; id: string; scale: number; alt: string; fallback: string; className?: string };
+type Props = {
+  kind: ArtKind;
+  id: string;
+  scale: number;
+  alt: string;
+  fallback: string;
+  className?: string;
+  /** Optional square bounding box override (px) when rendered as a painted cast sprite. */
+  size?: number;
+  /** Optional animation attribute forwarded to CastSprite (e.g. "idle"). */
+  anim?: string;
+};
 
 // Rarity -> the medal before it (assets-apply assumptions); PADRÃO and anything else get none.
 const RARITY_MEDAL: Record<string, string> = { COMUM: "bronze", INCOMUM: "prata", RARO: "ouro", "LENDÁRIO": "rubi" };
@@ -50,14 +63,19 @@ export function PriceArt({ currency }: { currency: "coins" | "gems" }) {
 }
 
 /**
- * Game art at a whole-number scale (door 2); the catalog `glyph` stands in when the PNG fails to load,
- * and an empty `fallback` leaves nothing behind (the text next to the icon carries the meaning).
+ * Single source of truth for game art: renders a high-density 2x WebP CastSprite whenever
+ * `castArtId(kind, id)` is registered, otherwise falls back to legacy `/art` at a whole-number
+ * scale (with catalog `glyph` fallback if the PNG fails to load).
  */
-export function GameArt({ kind, id, scale, alt, fallback, className }: Props) {
+export function GameArt({ kind, id, scale, alt, fallback, className, size: boxOverride, anim }: Props) {
+  const castId = castArtId(kind, id);
+  const size = boxOverride ?? nativeSize(kind, id) * scale;
   const src = artSrc(kind, id);
   const [failed, setFailed] = useState<string | null>(null);
+  if (castId) {
+    return <CastSprite id={castId} alt={alt} height={castFitHeight(castId, size)} anim={anim} className={className} />;
+  }
   if (failed === src) return fallback ? <span className="pixel">{fallback}</span> : null;
-  const size = nativeSize(kind, id) * scale;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pixel art at a fixed integer scale; no optimisation wanted
     <img

@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { type ApiResult, post, put } from "@/lib/api";
 import { availableFor } from "@/lib/avatar";
-import { PORTRAIT_CAST_HEIGHT, THUMB_CAST_HEIGHT, castHeroId } from "@/lib/cast";
+import {
+  PORTRAIT_CAST_HEIGHT,
+  SHOP_CARD_CAST_BOX,
+  SHOP_DETAIL_CAST_BOX,
+  SHOP_NPC_CAST_HEIGHT,
+  THUMB_CAST_HEIGHT,
+  castHeroId,
+} from "@/lib/cast";
 import {
   CONNECTION_FAILED,
   bonusLong,
@@ -115,7 +122,7 @@ export function ShopScene() {
   return (
     <section className="scene shop" aria-label="LOJA" style={{ backgroundImage: "url(/art/background/scene-dungeon.png)" }}>
       <div className="shop-npc">
-        <GameArt kind="npc" id="dev" scale={2} alt="lojista" fallback="" />
+        <GameArt kind="npc" id="dev" scale={2} size={SHOP_NPC_CAST_HEIGHT} alt="lojista" fallback="" className="shop-npc-sprite" anim="idle" />
         <p className="pixel shop-bubble">FORJE GEAR COM OS DROPS DO BUG FIGHT!</p>
       </div>
       <div className="shop-main">
@@ -169,7 +176,7 @@ export function ShopScene() {
                 onClick={() => setSel({ kind: "item", id: it.id })}
               >
                 <span className="pixel shop-glyph">
-                  <GameArt kind="item" id={it.id} scale={2} alt="" fallback={it.glyph} />
+                  <GameArt kind="item" id={it.id} scale={2} size={SHOP_CARD_CAST_BOX} alt="" fallback={it.glyph} className="shop-art-sprite" />
                 </span>
                 <span className="shop-card-text">
                   <span className="pixel shop-card-name">{it.name}</span>
@@ -193,7 +200,7 @@ export function ShopScene() {
                 onClick={() => setSel({ kind: "gear", id: g.id })}
               >
                 <span className="pixel shop-glyph">
-                  <GameArt kind="gear" id={g.id} scale={2} alt="" fallback={g.glyph} />
+                  <GameArt kind="gear" id={g.id} scale={2} size={SHOP_CARD_CAST_BOX} alt="" fallback={g.glyph} className="shop-art-sprite" />
                 </span>
                 <span className="shop-card-text">
                   <span className="pixel shop-card-name">{g.name}</span>
@@ -259,7 +266,7 @@ export function ShopScene() {
                   onClick={() => setSel({ kind: "recipe", id: r.id })}
                 >
                   <span className="pixel shop-glyph">
-                    <GameArt kind={r.output.kind} id={r.output.id} scale={2} alt="" fallback={out?.glyph ?? "?"} />
+                    <GameArt kind={r.output.kind} id={r.output.id} scale={2} size={SHOP_CARD_CAST_BOX} alt="" fallback={out?.glyph ?? "?"} className="shop-art-sprite" />
                   </span>
                   <span className="shop-card-text">
                     <span className="pixel shop-card-name">{out?.name ?? r.output.id}</span>
@@ -285,7 +292,7 @@ export function ShopScene() {
       return (
         <>
           <span className="pixel shop-detail-glyph">
-            <GameArt kind="item" id={it.id} scale={4} alt="" fallback={it.glyph} />
+            <GameArt kind="item" id={it.id} scale={4} size={SHOP_DETAIL_CAST_BOX} alt="" fallback={it.glyph} className="shop-art-sprite" />
           </span>
           <span className="pixel shop-rarity">
             <RarityArt rarity={it.rarity} />
@@ -319,7 +326,7 @@ export function ShopScene() {
       return (
         <>
           <span className="pixel shop-detail-glyph">
-            <GameArt kind="gear" id={g.id} scale={4} alt="" fallback={g.glyph} />
+            <GameArt kind="gear" id={g.id} scale={4} size={SHOP_DETAIL_CAST_BOX} alt="" fallback={g.glyph} className="shop-art-sprite" />
           </span>
           <span className="pixel shop-rarity">
             <RarityArt rarity={g.rarity} />
@@ -359,7 +366,7 @@ export function ShopScene() {
     return (
       <>
         <span className="pixel shop-detail-glyph">
-          <GameArt kind={r.output.kind} id={out.id} scale={4} alt="" fallback={out.glyph} />
+          <GameArt kind={r.output.kind} id={out.id} scale={4} size={SHOP_DETAIL_CAST_BOX} alt="" fallback={out.glyph} className="shop-art-sprite" />
         </span>
         <span className="pixel shop-rarity">
           <RarityArt rarity={out.rarity} />

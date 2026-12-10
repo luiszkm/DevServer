@@ -110,13 +110,21 @@ func (f *fixture) unchanged(before string) {
 	}
 }
 
+func emptyOffice() map[string][]*string {
+	o := map[string][]*string{}
+	for _, z := range catalog.Default().Office.Zones {
+		o[z.ID] = make([]*string, z.Cells)
+	}
+	return o
+}
+
 // room renders an office as "zone: a,-,b" for failure messages and comparison.
 func room(o map[string][]*string) string {
 	parts := []string{}
-	for _, z := range []string{"parede", "piso"} {
-		cells, ok := o[z]
+	for _, z := range catalog.Default().Office.Zones {
+		cells, ok := o[z.ID]
 		if !ok {
-			parts = append(parts, z+": <missing>")
+			parts = append(parts, z.ID+": <missing>")
 			continue
 		}
 		ids := []string{}
@@ -127,14 +135,14 @@ func room(o map[string][]*string) string {
 				ids = append(ids, *c)
 			}
 		}
-		parts = append(parts, z+": "+strings.Join(ids, ","))
+		parts = append(parts, z.ID+": "+strings.Join(ids, ","))
 	}
 	return fmt.Sprintf("%s (%d keys)", strings.Join(parts, " | "), len(o))
 }
 
-// want builds the rendering of a room from the placed cells ("parede/1=neon").
+// want builds the rendering of a room from the placed cells ("quadro/1=neon").
 func want(placed ...string) string {
-	o := map[string][]*string{"parede": make([]*string, 8), "piso": make([]*string, 24)}
+	o := emptyOffice()
 	for _, p := range placed {
 		var zone, id string
 		var pos int
@@ -156,8 +164,8 @@ func (f *fixture) wantRoom(got map[string][]*string, placed ...string) {
 // C2
 func TestMe_OfficeField(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
-	f.place("parede", 1, "neon")
+	f.place("mesa", 0, "mesa")
+	f.place("quadro", 1, "neon")
 	rec := f.env.Do(http.MethodGet, "/api/me", nil, f.c)
 	body := apptest.Decode[struct {
 		Player struct {
@@ -167,13 +175,12 @@ func TestMe_OfficeField(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d", rec.Code)
 	}
-	parede, piso := body.Player.Office["parede"], body.Player.Office["piso"]
-	if len(body.Player.Office) != 2 || len(parede) != 8 || len(piso) != 24 {
-		t.Fatalf("office = %s, want parede 8 and piso 24", room(body.Player.Office))
+	if len(body.Player.Office) != 13 || len(body.Player.Office["mesa"]) != 1 || len(body.Player.Office["quadro"]) != 6 {
+		t.Fatalf("office = %s, want 13 dedicated zones", room(body.Player.Office))
 	}
-	f.wantRoom(body.Player.Office, "parede/1=neon", "piso/0=mesa")
-	if !strings.Contains(rec.Body.String(), `"parede":[null,"neon",null,null,null,null,null,null]`) {
-		t.Errorf("body %s lacks the literal parede list", rec.Body.String())
+	f.wantRoom(body.Player.Office, "quadro/1=neon", "mesa/0=mesa")
+	if !strings.Contains(rec.Body.String(), `"quadro":[null,"neon",null,null,null,null]`) {
+		t.Errorf("body %s lacks the literal quadro list", rec.Body.String())
 	}
 }
 
@@ -192,8 +199,8 @@ func TestCreatePlayer_OfficeDefaults(t *testing.T) {
 		t.Fatalf("office = %s, want %s", g, w)
 	}
 	nulls := func(n int) string { return "[" + strings.TrimSuffix(strings.Repeat("null,", n), ",") + "]" }
-	if !strings.Contains(rec.Body.String(), `"parede":`+nulls(8)) || !strings.Contains(rec.Body.String(), `"piso":`+nulls(24)) {
-		t.Errorf("body %s lacks 8 and 24 nulls", rec.Body.String())
+	if !strings.Contains(rec.Body.String(), `"quadro":`+nulls(6)) || !strings.Contains(rec.Body.String(), `"planta":`+nulls(4)) {
+		t.Errorf("body %s lacks 6 quadro and 4 planta nulls", rec.Body.String())
 	}
 }
 
@@ -201,26 +208,26 @@ func TestCreatePlayer_OfficeDefaults(t *testing.T) {
 func TestInstall_PaysAndPlaces(t *testing.T) {
 	f := newFixture(t)
 	f.balance(0, 100)
-	got := f.ok(f.install("piso", 0, "mesa"))
+	got := f.ok(f.install("mesa", 0, "mesa"))
 	if got.Coins != 40 {
 		t.Errorf("coins = %d, want 40", got.Coins)
 	}
-	f.wantRoom(got.Office, "piso/0=mesa")
+	f.wantRoom(got.Office, "mesa/0=mesa")
 
 	f.balance(40, 0)
-	got = f.ok(f.install("piso", 23, "cadeira_gamer"))
+	got = f.ok(f.install("cadeira", 0, "cadeira_gamer"))
 	if got.Gems != 0 {
 		t.Errorf("gems = %d, want 0", got.Gems)
 	}
-	f.wantRoom(got.Office, "piso/0=mesa", "piso/23=cadeira_gamer")
+	f.wantRoom(got.Office, "mesa/0=mesa", "cadeira/0=cadeira_gamer")
 
 	f.balance(35, 0)
-	got = f.ok(f.install("parede", 7, "neon"))
+	got = f.ok(f.install("quadro", 5, "neon"))
 	if got.Gems != 0 {
 		t.Errorf("gems = %d, want 0", got.Gems)
 	}
-	f.wantRoom(got.Office, "parede/7=neon", "piso/0=mesa", "piso/23=cadeira_gamer")
-	f.wantRoom(f.me().Office, "parede/7=neon", "piso/0=mesa", "piso/23=cadeira_gamer")
+	f.wantRoom(got.Office, "quadro/5=neon", "mesa/0=mesa", "cadeira/0=cadeira_gamer")
+	f.wantRoom(f.me().Office, "quadro/5=neon", "mesa/0=mesa", "cadeira/0=cadeira_gamer")
 }
 
 // C5
@@ -228,35 +235,37 @@ func TestInstall_BalanceBoundary(t *testing.T) {
 	f := newFixture(t)
 	f.balance(1000, 59)
 	before := f.snapshot()
-	f.status(f.install("piso", 0, "mesa"), 409, "not_enough_coins")
+	f.status(f.install("mesa", 0, "mesa"), 409, "not_enough_coins")
 	f.unchanged(before)
 	f.balance(1000, 60)
-	if got := f.ok(f.install("piso", 0, "mesa")); got.Coins != 0 {
+	if got := f.ok(f.install("mesa", 0, "mesa")); got.Coins != 0 {
 		t.Errorf("coins = %d, want 0", got.Coins)
 	}
 
 	f.balance(39, 1000)
 	before = f.snapshot()
-	f.status(f.install("piso", 1, "cadeira_gamer"), 409, "not_enough_gems")
+	f.status(f.install("cadeira", 0, "cadeira_gamer"), 409, "not_enough_gems")
 	f.unchanged(before)
 	f.balance(40, 1000)
-	if got := f.ok(f.install("piso", 1, "cadeira_gamer")); got.Gems != 0 {
+	if got := f.ok(f.install("cadeira", 0, "cadeira_gamer")); got.Gems != 0 {
 		t.Errorf("gems = %d, want 0", got.Gems)
 	}
 }
 
-// C6
-func TestInstall_CellOccupied(t *testing.T) {
+// C6: installing the same furniture returns cell_occupied; installing a different model swaps it with 50% refund.
+func TestInstall_CellOccupiedAndSwap(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
-	f.balance(0, 1000)
+	f.place("sofa", 0, "sofa")
+	f.balance(0, 100)
 	before := f.snapshot()
-	f.status(f.install("piso", 0, "planta"), 409, "cell_occupied")
+	f.status(f.install("sofa", 0, "sofa"), 409, "cell_occupied")
 	f.unchanged(before)
-	got := f.me()
-	f.wantRoom(got.Office, "piso/0=mesa")
-	if got.Coins != 1000 {
-		t.Errorf("coins = %d, want 1000", got.Coins)
+
+	// Swap sofa (90 coins -> +45 refund) for puff (40 coins): net +5 coins (105).
+	got := f.ok(f.install("sofa", 0, "puff"))
+	f.wantRoom(got.Office, "sofa/0=puff")
+	if got.Coins != 105 {
+		t.Errorf("coins after swap = %d, want 105", got.Coins)
 	}
 }
 
@@ -268,8 +277,8 @@ func TestInstall_WrongZone(t *testing.T) {
 	for _, tc := range []struct {
 		zone, furniture, message string
 	}{
-		{"piso", "neon", "esse móvel vai na parede"},
-		{"parede", "mesa", "esse móvel vai no piso"},
+		{"mesa", "neon", "esse item vai no espaço quadros"},
+		{"quadro", "mesa", "esse item vai no espaço mesa"},
 	} {
 		rec := f.install(tc.zone, 0, tc.furniture)
 		body := apptest.Decode[map[string]map[string]string](t, rec)
@@ -285,8 +294,8 @@ func TestInstall_UnknownFurniture(t *testing.T) {
 	f := newFixture(t)
 	f.balance(1000, 1000)
 	before := f.snapshot()
-	f.status(f.install("piso", 0, "x"), 422, "unknown_furniture")
-	f.status(f.env.Do(http.MethodPost, "/api/me/office/piso/0", map[string]string{}, f.c), 422, "unknown_furniture")
+	f.status(f.install("mesa", 0, "x"), 422, "unknown_furniture")
+	f.status(f.env.Do(http.MethodPost, "/api/me/office/mesa/0", map[string]string{}, f.c), 422, "unknown_furniture")
 	f.unchanged(before)
 }
 
@@ -295,7 +304,7 @@ func TestOfficeCell_Bounds(t *testing.T) {
 	f := newFixture(t)
 	f.balance(1000, 1000)
 	before := f.snapshot()
-	for _, cell := range []string{"x/0", "parede/-1", "parede/8", "piso/24", "piso/a"} {
+	for _, cell := range []string{"x/0", "quadro/-1", "quadro/6", "planta/4", "mesa/1", "mesa/a"} {
 		rec := f.env.Do(http.MethodPost, "/api/me/office/"+cell, map[string]string{"furniture": "poster"}, f.c)
 		if rec.Code != 422 || apptest.ErrorCode(t, rec) != "unknown_cell" {
 			t.Errorf("install %s: %d %s, want 422 unknown_cell", cell, rec.Code, rec.Body.String())
@@ -307,13 +316,13 @@ func TestOfficeCell_Bounds(t *testing.T) {
 	}
 	f.unchanged(before)
 
-	got := f.ok(f.install("parede", 7, "poster"))
-	f.wantRoom(got.Office, "parede/7=poster")
-	got = f.ok(f.install("piso", 23, "planta"))
-	f.wantRoom(got.Office, "parede/7=poster", "piso/23=planta")
-	got = f.ok(f.remove("parede", 7))
-	f.wantRoom(got.Office, "piso/23=planta")
-	got = f.ok(f.remove("piso", 23))
+	got := f.ok(f.install("quadro", 5, "poster"))
+	f.wantRoom(got.Office, "quadro/5=poster")
+	got = f.ok(f.install("planta", 3, "planta"))
+	f.wantRoom(got.Office, "quadro/5=poster", "planta/3=planta")
+	got = f.ok(f.remove("quadro", 5))
+	f.wantRoom(got.Office, "planta/3=planta")
+	got = f.ok(f.remove("planta", 3))
 	f.wantRoom(got.Office)
 }
 
@@ -322,30 +331,30 @@ func TestInstall_InvalidBody(t *testing.T) {
 	f := newFixture(t)
 	f.balance(1000, 1000)
 	before := f.snapshot()
-	f.status(f.env.Do(http.MethodPost, "/api/me/office/piso/0", "{", f.c), 422, "invalid_body")
-	f.status(f.env.Do(http.MethodPost, "/api/me/office/piso/0", `{"furniture": 1}`, f.c), 422, "invalid_body")
+	f.status(f.env.Do(http.MethodPost, "/api/me/office/mesa/0", "{", f.c), 422, "invalid_body")
+	f.status(f.env.Do(http.MethodPost, "/api/me/office/mesa/0", `{"furniture": 1}`, f.c), 422, "invalid_body")
 	f.unchanged(before)
 }
 
 // C11
 func TestInstall_Duplicates(t *testing.T) {
 	f := newFixture(t)
-	f.balance(0, 120)
-	f.ok(f.install("piso", 0, "mesa"))
-	got := f.ok(f.install("piso", 1, "mesa"))
+	f.balance(0, 50)
+	f.ok(f.install("planta", 0, "planta"))
+	got := f.ok(f.install("planta", 1, "planta"))
 	if got.Coins != 0 {
 		t.Errorf("coins = %d, want 0", got.Coins)
 	}
-	f.wantRoom(got.Office, "piso/0=mesa", "piso/1=mesa")
+	f.wantRoom(got.Office, "planta/0=planta", "planta/1=planta")
 }
 
 // C12
 func TestRemove_RefundsHalf(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
-	f.place("piso", 1, "cafeteira")
-	f.place("piso", 2, "cadeira_gamer")
-	f.place("parede", 3, "janela")
+	f.place("mesa", 0, "mesa")
+	f.place("mesa_item", 0, "cafeteira")
+	f.place("cadeira", 0, "cadeira_gamer")
+	f.place("quadro", 3, "janela")
 	f.balance(0, 0)
 	for _, tc := range []struct {
 		zone        string
@@ -353,10 +362,10 @@ func TestRemove_RefundsHalf(t *testing.T) {
 		gems, coins int
 		left        []string
 	}{
-		{"piso", 0, 0, 30, []string{"piso/1=cafeteira", "piso/2=cadeira_gamer", "parede/3=janela"}},
-		{"piso", 1, 0, 57, []string{"piso/2=cadeira_gamer", "parede/3=janela"}},
-		{"piso", 2, 20, 57, []string{"parede/3=janela"}},
-		{"parede", 3, 50, 57, nil},
+		{"mesa", 0, 0, 30, []string{"mesa_item/0=cafeteira", "cadeira/0=cadeira_gamer", "quadro/3=janela"}},
+		{"mesa_item", 0, 0, 57, []string{"cadeira/0=cadeira_gamer", "quadro/3=janela"}},
+		{"cadeira", 0, 20, 57, []string{"quadro/3=janela"}},
+		{"quadro", 3, 50, 57, nil},
 	} {
 		got := f.ok(f.remove(tc.zone, tc.position))
 		if got.Gems != tc.gems || got.Coins != tc.coins {
@@ -369,15 +378,15 @@ func TestRemove_RefundsHalf(t *testing.T) {
 // C13
 func TestRemove_EmptyCell(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
+	f.place("mesa", 0, "mesa")
 	f.balance(0, 0)
 	before := f.snapshot()
-	got := f.ok(f.remove("piso", 5))
-	f.wantRoom(got.Office, "piso/0=mesa")
+	got := f.ok(f.remove("planta", 2))
+	f.wantRoom(got.Office, "mesa/0=mesa")
 	f.unchanged(before)
 
-	f.ok(f.remove("piso", 0))
-	got = f.ok(f.remove("piso", 0))
+	f.ok(f.remove("mesa", 0))
+	got = f.ok(f.remove("mesa", 0))
 	if got.Coins != 30 {
 		t.Errorf("coins after removing twice = %d, want 30", got.Coins)
 	}
@@ -386,16 +395,16 @@ func TestRemove_EmptyCell(t *testing.T) {
 // C14
 func TestInstall_ValidationOrder(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
+	f.place("mesa", 0, "mesa")
 	f.balance(1000, 0)
 	f.status(f.env.Do(http.MethodPost, "/api/me/office/x/0", "{", f.c), 422, "invalid_body")
 	f.status(f.env.Do(http.MethodPost, "/api/me/office/x/0", map[string]string{"furniture": "x"}, f.c), 422, "unknown_cell")
-	f.status(f.install("piso", 0, "x"), 422, "unknown_furniture")
-	f.status(f.install("piso", 0, "neon"), 422, "wrong_zone")
-	f.status(f.install("piso", 0, "planta"), 409, "cell_occupied")
+	f.status(f.install("mesa", 0, "x"), 422, "unknown_furniture")
+	f.status(f.install("mesa", 0, "neon"), 422, "wrong_zone")
+	f.status(f.install("mesa", 0, "mesa"), 409, "cell_occupied")
 }
 
-var routes = []string{"/api/me/office/piso/0", "/api/me/office/piso/0/remove"}
+var routes = []string{"/api/me/office/mesa/0", "/api/me/office/mesa/0/remove"}
 
 // C15
 func TestOfficeRoutes_RequireSession(t *testing.T) {
@@ -417,7 +426,7 @@ func TestOfficeRoutes_RequireSession(t *testing.T) {
 func TestOffice_LoadFailure(t *testing.T) {
 	f := newFixture(t)
 	f.balance(1000, 1000)
-	f.place("piso", 0, "mesa")
+	f.place("mesa", 0, "mesa")
 	before := f.snapshot()
 	f.sql(`ALTER TABLE player_office RENAME TO player_office_gone`)
 	check := func(method, path string, body any) {
@@ -442,8 +451,8 @@ func TestOffice_LoadFailure(t *testing.T) {
 	}
 	check(http.MethodGet, "/api/me", nil)
 	check(http.MethodPost, "/api/me/deploys", map[string]any{"type": "backend", "level": 1})
-	check(http.MethodPost, "/api/me/office/piso/1", map[string]string{"furniture": "planta"})
-	check(http.MethodPost, "/api/me/office/piso/0/remove", nil)
+	check(http.MethodPost, "/api/me/office/planta/1", map[string]string{"furniture": "planta"})
+	check(http.MethodPost, "/api/me/office/mesa/0/remove", nil)
 	f.sql(`ALTER TABLE player_office_gone RENAME TO player_office`)
 	f.unchanged(before)
 }
@@ -457,11 +466,7 @@ func TestInstall_ConcurrentSerialize(t *testing.T) {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				furniture := "mesa"
-				if cells[0] == cells[1] {
-					furniture = "planta"
-				}
-				recs[i] = f.install("piso", pos, furniture)
+				recs[i] = f.install("planta", pos, "planta")
 			}()
 		}
 		wg.Wait()
@@ -480,13 +485,13 @@ func TestInstall_ConcurrentSerialize(t *testing.T) {
 	}
 
 	f := newFixture(t)
-	f.balance(0, 60)
+	f.balance(0, 25)
 	if oks, conflicts := count(race(f, 0, 1), "not_enough_coins"); oks != 1 || conflicts != 1 {
 		t.Errorf("two cells: %d ok %d not_enough_coins, want 1 and 1", oks, conflicts)
 	}
 	got := f.me()
 	placed := 0
-	for _, c := range got.Office["piso"] {
+	for _, c := range got.Office["planta"] {
 		if c != nil {
 			placed++
 		}
@@ -499,8 +504,8 @@ func TestInstall_ConcurrentSerialize(t *testing.T) {
 	if oks, conflicts := count(race(f, 2, 2), "cell_occupied"); oks != 1 || conflicts != 1 {
 		t.Errorf("same cell: %d ok %d cell_occupied, want 1 and 1", oks, conflicts)
 	}
-	if got := f.me(); got.Coins != 975 || got.Office["piso"][2] == nil || *got.Office["piso"][2] != "planta" {
-		t.Errorf("same cell: coins %d cell %v, want 975 and planta", got.Coins, got.Office["piso"][2])
+	if got := f.me(); got.Coins != 975 || got.Office["planta"][2] == nil || *got.Office["planta"][2] != "planta" {
+		t.Errorf("same cell: coins %d cell %v, want 975 and planta", got.Coins, got.Office["planta"][2])
 	}
 }
 
@@ -529,16 +534,16 @@ func TestTables_OfficeConstraints(t *testing.T) {
 // C19
 func TestOffice_ErrorCodes(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "mesa")
+	f.place("mesa", 0, "mesa")
 	f.balance(1000, 1000)
 	for _, tc := range []struct {
 		rec  *httptest.ResponseRecorder
 		code string
 	}{
 		{f.install("x", 0, "planta"), "unknown_cell"},
-		{f.install("piso", 1, "x"), "unknown_furniture"},
-		{f.install("piso", 1, "neon"), "wrong_zone"},
-		{f.install("piso", 0, "planta"), "cell_occupied"},
+		{f.install("planta", 1, "x"), "unknown_furniture"},
+		{f.install("planta", 1, "neon"), "wrong_zone"},
+		{f.install("mesa", 0, "mesa"), "cell_occupied"},
 	} {
 		body := apptest.Decode[map[string]map[string]string](t, tc.rec)
 		if len(body) != 1 || len(body["error"]) != 2 || body["error"]["code"] != tc.code || body["error"]["message"] == "" {
@@ -623,10 +628,9 @@ func TestMigration_OfficeExistingPlayers(t *testing.T) {
 // C43
 func TestUnknownFurniture_OccupiesAndRemoves(t *testing.T) {
 	f := newFixture(t)
-	f.place("piso", 0, "sofa_velho")
+	f.place("planta", 0, "sofa_velho")
 	f.balance(20, 1000)
-	f.status(f.install("piso", 0, "planta"), 409, "cell_occupied")
-	got := f.ok(f.remove("piso", 0))
+	got := f.ok(f.remove("planta", 0))
 	if got.Coins != 1000 || got.Gems != 20 {
 		t.Errorf("coins %d gems %d, want 1000 and 20 (no refund)", got.Coins, got.Gems)
 	}
@@ -638,12 +642,12 @@ func TestUnknownFurniture_OccupiesAndRemoves(t *testing.T) {
 func TestMe_SkipsCellsOutsideCatalog(t *testing.T) {
 	f := newFixture(t)
 	f.place("sotao", 0, "mesa")
-	f.place("parede", 8, "neon")
-	f.place("piso", 24, "mesa")
-	f.place("piso", 0, "mesa")
+	f.place("quadro", 6, "neon")
+	f.place("mesa", 1, "mesa")
+	f.place("mesa", 0, "mesa")
 	got := f.me()
-	if len(got.Office) != 2 || len(got.Office["parede"]) != 8 || len(got.Office["piso"]) != 24 {
-		t.Fatalf("office = %s, want only parede 8 and piso 24", room(got.Office))
+	if len(got.Office) != 13 || len(got.Office["quadro"]) != 6 || len(got.Office["mesa"]) != 1 {
+		t.Fatalf("office = %s, want 13 dedicated zones", room(got.Office))
 	}
-	f.wantRoom(got.Office, "piso/0=mesa")
+	f.wantRoom(got.Office, "mesa/0=mesa")
 }

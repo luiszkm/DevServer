@@ -1,6 +1,86 @@
 {
   "items": [
     {
+      "id": "deploy-backend",
+      "src": "/cast/deploy-backend.webp",
+      "w": 115,
+      "h": 128,
+      "frames": 1,
+      "cellW": 115,
+      "cellH": 128,
+      "source": "deploy-backend.png"
+    },
+    {
+      "id": "deploy-database",
+      "src": "/cast/deploy-database.webp",
+      "w": 88,
+      "h": 109,
+      "frames": 1,
+      "cellW": 88,
+      "cellH": 109,
+      "source": "deploy-database.png"
+    },
+    {
+      "id": "deploy-frontend",
+      "src": "/cast/deploy-frontend.webp",
+      "w": 128,
+      "h": 115,
+      "frames": 1,
+      "cellW": 128,
+      "cellH": 115,
+      "source": "deploy-frontend.png"
+    },
+    {
+      "id": "deploy-microservices",
+      "src": "/cast/deploy-microservices.webp",
+      "w": 124,
+      "h": 128,
+      "frames": 1,
+      "cellW": 124,
+      "cellH": 128,
+      "source": "deploy-microservices.png"
+    },
+    {
+      "id": "deploy-mobile",
+      "src": "/cast/deploy-mobile.webp",
+      "w": 107,
+      "h": 128,
+      "frames": 1,
+      "cellW": 107,
+      "cellH": 128,
+      "source": "deploy-mobile.png"
+    },
+    {
+      "id": "enemy-boss-caverna",
+      "src": "/cast/enemy-boss-caverna.webp",
+      "w": 230,
+      "h": 170,
+      "frames": 1,
+      "cellW": 230,
+      "cellH": 170,
+      "source": "enemy-boss-caverna.png"
+    },
+    {
+      "id": "enemy-boss-floresta",
+      "src": "/cast/enemy-boss-floresta.webp",
+      "w": 246,
+      "h": 166,
+      "frames": 1,
+      "cellW": 246,
+      "cellH": 166,
+      "source": "enemy-boss-floresta.png"
+    },
+    {
+      "id": "enemy-boss-mercado",
+      "src": "/cast/enemy-boss-mercado.webp",
+      "w": 250,
+      "h": 180,
+      "frames": 1,
+      "cellW": 250,
+      "cellH": 180,
+      "source": "enemy-boss-mercado.png"
+    },
+    {
       "id": "enemy-boss-nuvem",
       "src": "/cast/enemy-boss-nuvem.webp",
       "w": 1168,
@@ -11,6 +91,26 @@
       "source": "idle-enemy-boss-nuvem.png"
     },
     {
+      "id": "enemy-boss-torre",
+      "src": "/cast/enemy-boss-torre.webp",
+      "w": 284,
+      "h": 202,
+      "frames": 1,
+      "cellW": 284,
+      "cellH": 202,
+      "source": "enemy-boss-torre.png"
+    },
+    {
+      "id": "enemy-boss-vila",
+      "src": "/cast/enemy-boss-vila.webp",
+      "w": 252,
+      "h": 170,
+      "frames": 1,
+      "cellW": 252,
+      "cellH": 170,
+      "source": "enemy-boss-vila.png"
+    },
+    {
       "id": "enemy-cat",
       "src": "/cast/enemy-cat.webp",
       "w": 312,
@@ -19,6 +119,46 @@
       "cellW": 312,
       "cellH": 384,
       "source": "ndEVS.jpg"
+    },
+    {
+      "id": "enemy-floresta",
+      "src": "/cast/enemy-floresta.webp",
+      "w": 274,
+      "h": 176,
+      "frames": 1,
+      "cellW": 274,
+      "cellH": 176,
+      "source": "enemy-floresta.png"
+    },
+    {
+      "id": "enemy-mercado",
+      "src": "/cast/enemy-mercado.webp",
+      "w": 240,
+      "h": 170,
+      "frames": 1,
+      "cellW": 240,
+      "cellH": 170,
+      "source": "enemy-mercado.png"
+    },
+    {
+      "id": "enemy-monstro",
+      "src": "/cast/enemy-monstro.webp",
+      "w": 284,
+      "h": 178,
+      "frames": 1,
+      "cellW": 284,
+      "cellH": 178,
+      "source": "enemy-monstro.png"
+    },
+    {
+      "id": "enemy-nuvem",
+      "src": "/cast/enemy-nuvem.webp",
+      "w": 250,
+      "h": 180,
+      "frames": 1,
+      "cellW": 250,
+      "cellH": 180,
+      "source": "enemy-nuvem.png"
     },
     {
       "id": "enemy-slime",
@@ -251,6 +391,176 @@
       "source": "9v4li.jpg"
     },
     {
+      "id": "gear-bone",
+      "src": "/cast/gear-bone.webp",
+      "w": 248,
+      "h": 184,
+      "frames": 1,
+      "cellW": 248,
+      "cellH": 184,
+      "source": "shop-gear-2.jpg"
+    },
+    {
+      "id": "gear-brinco_bit",
+      "src": "/cast/gear-brinco_bit.webp",
+      "w": 112,
+      "h": 158,
+      "frames": 1,
+      "cellW": 112,
+      "cellH": 158,
+      "source": "shop-gear-3.jpg"
+    },
+    {
+      "id": "gear-cadeira",
+      "src": "/cast/gear-cadeira.webp",
+      "w": 206,
+      "h": 358,
+      "frames": 1,
+      "cellW": 206,
+      "cellH": 358,
+      "source": "shop-gear-2.jpg"
+    },
+    {
+      "id": "gear-cafe",
+      "src": "/cast/gear-cafe.webp",
+      "w": 210,
+      "h": 218,
+      "frames": 1,
+      "cellW": 210,
+      "cellH": 218,
+      "source": "shop-gear-1.jpg"
+    },
+    {
+      "id": "gear-calca_cargo",
+      "src": "/cast/gear-calca_cargo.webp",
+      "w": 180,
+      "h": 264,
+      "frames": 1,
+      "cellW": 180,
+      "cellH": 264,
+      "source": "shop-gear-3.jpg"
+    },
+    {
+      "id": "gear-caneca_log",
+      "src": "/cast/gear-caneca_log.webp",
+      "w": 279,
+      "h": 274,
+      "frames": 1,
+      "cellW": 279,
+      "cellH": 274,
+      "source": "shop-gear-4.jpg"
+    },
+    {
+      "id": "gear-cinto_util",
+      "src": "/cast/gear-cinto_util.webp",
+      "w": 254,
+      "h": 154,
+      "frames": 1,
+      "cellW": 254,
+      "cellH": 154,
+      "source": "shop-gear-3.jpg"
+    },
+    {
+      "id": "gear-cracha",
+      "src": "/cast/gear-cracha.webp",
+      "w": 180,
+      "h": 274,
+      "frames": 1,
+      "cellW": 180,
+      "cellH": 274,
+      "source": "shop-gear-3.jpg"
+    },
+    {
+      "id": "gear-fone",
+      "src": "/cast/gear-fone.webp",
+      "w": 209,
+      "h": 234,
+      "frames": 1,
+      "cellW": 209,
+      "cellH": 234,
+      "source": "shop-gear-2.jpg"
+    },
+    {
+      "id": "gear-hoodie_trace",
+      "src": "/cast/gear-hoodie_trace.webp",
+      "w": 410,
+      "h": 384,
+      "frames": 1,
+      "cellW": 410,
+      "cellH": 384,
+      "source": "shop-gear-5.jpg"
+    },
+    {
+      "id": "gear-luvas_dev",
+      "src": "/cast/gear-luvas_dev.webp",
+      "w": 369,
+      "h": 232,
+      "frames": 1,
+      "cellW": 369,
+      "cellH": 232,
+      "source": "shop-gear-4.jpg"
+    },
+    {
+      "id": "gear-macbook",
+      "src": "/cast/gear-macbook.webp",
+      "w": 271,
+      "h": 230,
+      "frames": 1,
+      "cellW": 271,
+      "cellH": 230,
+      "source": "shop-gear-1.jpg"
+    },
+    {
+      "id": "gear-moletom",
+      "src": "/cast/gear-moletom.webp",
+      "w": 254,
+      "h": 248,
+      "frames": 1,
+      "cellW": 254,
+      "cellH": 248,
+      "source": "shop-gear-1.jpg"
+    },
+    {
+      "id": "gear-monitor",
+      "src": "/cast/gear-monitor.webp",
+      "w": 273,
+      "h": 210,
+      "frames": 1,
+      "cellW": 273,
+      "cellH": 210,
+      "source": "shop-gear-1.jpg"
+    },
+    {
+      "id": "gear-oculos_luz",
+      "src": "/cast/gear-oculos_luz.webp",
+      "w": 272,
+      "h": 117,
+      "frames": 1,
+      "cellW": 272,
+      "cellH": 117,
+      "source": "shop-gear-2.jpg"
+    },
+    {
+      "id": "gear-teclado_race",
+      "src": "/cast/gear-teclado_race.webp",
+      "w": 526,
+      "h": 358,
+      "frames": 1,
+      "cellW": 526,
+      "cellH": 358,
+      "source": "shop-gear-5.jpg"
+    },
+    {
+      "id": "gear-tenis_sprint",
+      "src": "/cast/gear-tenis_sprint.webp",
+      "w": 343,
+      "h": 259,
+      "frames": 1,
+      "cellW": 343,
+      "cellH": 259,
+      "source": "shop-gear-4.jpg"
+    },
+    {
       "id": "hero-f-attack",
       "src": "/cast/hero-f-attack.webp",
       "w": 980,
@@ -361,6 +671,606 @@
       "source": "hero-m-walk.png"
     },
     {
+      "id": "item-boost_deploy",
+      "src": "/cast/item-boost_deploy.webp",
+      "w": 375,
+      "h": 384,
+      "frames": 1,
+      "cellW": 375,
+      "cellH": 384,
+      "source": "shop-items-2.jpg"
+    },
+    {
+      "id": "item-hp_potion",
+      "src": "/cast/item-hp_potion.webp",
+      "w": 211,
+      "h": 326,
+      "frames": 1,
+      "cellW": 211,
+      "cellH": 326,
+      "source": "shop-items-1.jpg"
+    },
+    {
+      "id": "item-redesign_token",
+      "src": "/cast/item-redesign_token.webp",
+      "w": 384,
+      "h": 384,
+      "frames": 1,
+      "cellW": 384,
+      "cellH": 384,
+      "source": "shop-items-2.jpg"
+    },
+    {
+      "id": "item-sp_potion",
+      "src": "/cast/item-sp_potion.webp",
+      "w": 222,
+      "h": 326,
+      "frames": 1,
+      "cellW": 222,
+      "cellH": 326,
+      "source": "shop-items-1.jpg"
+    },
+    {
+      "id": "item-xp_elixir",
+      "src": "/cast/item-xp_elixir.webp",
+      "w": 222,
+      "h": 326,
+      "frames": 1,
+      "cellW": 222,
+      "cellH": 326,
+      "source": "shop-items-1.jpg"
+    },
+    {
+      "id": "item-xp_potion",
+      "src": "/cast/item-xp_potion.webp",
+      "w": 211,
+      "h": 326,
+      "frames": 1,
+      "cellW": 211,
+      "cellH": 326,
+      "source": "shop-items-1.jpg"
+    },
+    {
+      "id": "mob-robo",
+      "src": "/cast/mob-robo.webp",
+      "w": 56,
+      "h": 64,
+      "frames": 1,
+      "cellW": 56,
+      "cellH": 64,
+      "source": "server-mob-robo.png"
+    },
+    {
+      "id": "nbup-bateria",
+      "src": "/cast/nbup-bateria.webp",
+      "w": 40,
+      "h": 34,
+      "frames": 1,
+      "cellW": 40,
+      "cellH": 34,
+      "source": "nbup-bateria.png"
+    },
+    {
+      "id": "nbup-cpu_turbo",
+      "src": "/cast/nbup-cpu_turbo.webp",
+      "w": 44,
+      "h": 40,
+      "frames": 1,
+      "cellW": 44,
+      "cellH": 40,
+      "source": "nbup-cpu_turbo.png"
+    },
+    {
+      "id": "nbup-rede_5g",
+      "src": "/cast/nbup-rede_5g.webp",
+      "w": 43,
+      "h": 38,
+      "frames": 1,
+      "cellW": 43,
+      "cellH": 38,
+      "source": "nbup-rede_5g.png"
+    },
+    {
+      "id": "nbup-ssd_nvme",
+      "src": "/cast/nbup-ssd_nvme.webp",
+      "w": 44,
+      "h": 40,
+      "frames": 1,
+      "cellW": 44,
+      "cellH": 40,
+      "source": "nbup-ssd_nvme.png"
+    },
+    {
+      "id": "notebook-basico",
+      "src": "/cast/notebook-basico.webp",
+      "w": 133,
+      "h": 159,
+      "frames": 1,
+      "cellW": 133,
+      "cellH": 159,
+      "source": "notebook-basico.png"
+    },
+    {
+      "id": "notebook-epico",
+      "src": "/cast/notebook-epico.webp",
+      "w": 137,
+      "h": 160,
+      "frames": 1,
+      "cellW": 137,
+      "cellH": 160,
+      "source": "notebook-epico.png"
+    },
+    {
+      "id": "notebook-lendario",
+      "src": "/cast/notebook-lendario.webp",
+      "w": 144,
+      "h": 163,
+      "frames": 1,
+      "cellW": 144,
+      "cellH": 163,
+      "source": "notebook-lendario.png"
+    },
+    {
+      "id": "notebook-raro",
+      "src": "/cast/notebook-raro.webp",
+      "w": 139,
+      "h": 163,
+      "frames": 1,
+      "cellW": 139,
+      "cellH": 163,
+      "source": "notebook-raro.png"
+    },
+    {
+      "id": "npc-dev",
+      "src": "/cast/npc-dev.webp",
+      "w": 168,
+      "h": 384,
+      "frames": 1,
+      "cellW": 168,
+      "cellH": 384,
+      "source": "shop-npc-dev.jpg"
+    },
+    {
+      "id": "office-almofada",
+      "src": "/cast/office-almofada.webp",
+      "w": 51,
+      "h": 47,
+      "frames": 1,
+      "cellW": 51,
+      "cellH": 47,
+      "source": "office-almofada.png"
+    },
+    {
+      "id": "office-boneco",
+      "src": "/cast/office-boneco.webp",
+      "w": 37,
+      "h": 44,
+      "frames": 1,
+      "cellW": 37,
+      "cellH": 44,
+      "source": "office-boneco.png"
+    },
+    {
+      "id": "office-cadeira_gamer",
+      "src": "/cast/office-cadeira_gamer.webp",
+      "w": 43,
+      "h": 72,
+      "frames": 1,
+      "cellW": 43,
+      "cellH": 72,
+      "source": "office-cadeira_gamer.png"
+    },
+    {
+      "id": "office-caixa",
+      "src": "/cast/office-caixa.webp",
+      "w": 49,
+      "h": 43,
+      "frames": 1,
+      "cellW": 49,
+      "cellH": 43,
+      "source": "office-caixa.png"
+    },
+    {
+      "id": "office-cama",
+      "src": "/cast/office-cama.webp",
+      "w": 79,
+      "h": 70,
+      "frames": 1,
+      "cellW": 79,
+      "cellH": 70,
+      "source": "office-cama.png"
+    },
+    {
+      "id": "office-camiseta",
+      "src": "/cast/office-camiseta.webp",
+      "w": 63,
+      "h": 55,
+      "frames": 1,
+      "cellW": 63,
+      "cellH": 55,
+      "source": "office-camiseta.png"
+    },
+    {
+      "id": "office-docker",
+      "src": "/cast/office-docker.webp",
+      "w": 62,
+      "h": 64,
+      "frames": 1,
+      "cellW": 62,
+      "cellH": 64,
+      "source": "office-docker.png"
+    },
+    {
+      "id": "office-estante",
+      "src": "/cast/office-estante.webp",
+      "w": 48,
+      "h": 72,
+      "frames": 1,
+      "cellW": 48,
+      "cellH": 72,
+      "source": "office-estante.png"
+    },
+    {
+      "id": "office-estatua",
+      "src": "/cast/office-estatua.webp",
+      "w": 43,
+      "h": 61,
+      "frames": 1,
+      "cellW": 43,
+      "cellH": 61,
+      "source": "office-estatua.png"
+    },
+    {
+      "id": "office-gaveteiro",
+      "src": "/cast/office-gaveteiro.webp",
+      "w": 49,
+      "h": 62,
+      "frames": 1,
+      "cellW": 49,
+      "cellH": 62,
+      "source": "office-gaveteiro.png"
+    },
+    {
+      "id": "office-github",
+      "src": "/cast/office-github.webp",
+      "w": 48,
+      "h": 57,
+      "frames": 1,
+      "cellW": 48,
+      "cellH": 57,
+      "source": "office-github.png"
+    },
+    {
+      "id": "office-go",
+      "src": "/cast/office-go.webp",
+      "w": 57,
+      "h": 60,
+      "frames": 1,
+      "cellW": 57,
+      "cellH": 60,
+      "source": "office-go.png"
+    },
+    {
+      "id": "office-guitarra",
+      "src": "/cast/office-guitarra.webp",
+      "w": 57,
+      "h": 64,
+      "frames": 1,
+      "cellW": 57,
+      "cellH": 64,
+      "source": "office-guitarra.png"
+    },
+    {
+      "id": "office-java",
+      "src": "/cast/office-java.webp",
+      "w": 49,
+      "h": 54,
+      "frames": 1,
+      "cellW": 49,
+      "cellH": 54,
+      "source": "office-java.png"
+    },
+    {
+      "id": "office-laptop",
+      "src": "/cast/office-laptop.webp",
+      "w": 56,
+      "h": 51,
+      "frames": 1,
+      "cellW": 56,
+      "cellH": 51,
+      "source": "office-laptop.png"
+    },
+    {
+      "id": "office-livros",
+      "src": "/cast/office-livros.webp",
+      "w": 60,
+      "h": 63,
+      "frames": 1,
+      "cellW": 60,
+      "cellH": 63,
+      "source": "office-livros.png"
+    },
+    {
+      "id": "office-luminaria",
+      "src": "/cast/office-luminaria.webp",
+      "w": 46,
+      "h": 60,
+      "frames": 1,
+      "cellW": 46,
+      "cellH": 60,
+      "source": "office-luminaria.png"
+    },
+    {
+      "id": "office-mesa",
+      "src": "/cast/office-mesa.webp",
+      "w": 63,
+      "h": 43,
+      "frames": 1,
+      "cellW": 63,
+      "cellH": 43,
+      "source": "office-mesa.png"
+    },
+    {
+      "id": "office-monitor",
+      "src": "/cast/office-monitor.webp",
+      "w": 56,
+      "h": 57,
+      "frames": 1,
+      "cellW": 56,
+      "cellH": 57,
+      "source": "office-monitor.png"
+    },
+    {
+      "id": "office-monitor_ops",
+      "src": "/cast/office-monitor_ops.webp",
+      "w": 54,
+      "h": 52,
+      "frames": 1,
+      "cellW": 54,
+      "cellH": 52,
+      "source": "office-monitor_ops.png"
+    },
+    {
+      "id": "office-nas",
+      "src": "/cast/office-nas.webp",
+      "w": 47,
+      "h": 67,
+      "frames": 1,
+      "cellW": 47,
+      "cellH": 67,
+      "source": "office-nas.png"
+    },
+    {
+      "id": "office-nodejs",
+      "src": "/cast/office-nodejs.webp",
+      "w": 59,
+      "h": 61,
+      "frames": 1,
+      "cellW": 59,
+      "cellH": 61,
+      "source": "office-nodejs.png"
+    },
+    {
+      "id": "office-nuvem",
+      "src": "/cast/office-nuvem.webp",
+      "w": 59,
+      "h": 45,
+      "frames": 1,
+      "cellW": 59,
+      "cellH": 45,
+      "source": "office-nuvem.png"
+    },
+    {
+      "id": "office-painel",
+      "src": "/cast/office-painel.webp",
+      "w": 64,
+      "h": 55,
+      "frames": 1,
+      "cellW": 64,
+      "cellH": 55,
+      "source": "office-painel.png"
+    },
+    {
+      "id": "office-pc",
+      "src": "/cast/office-pc.webp",
+      "w": 55,
+      "h": 68,
+      "frames": 1,
+      "cellW": 55,
+      "cellH": 68,
+      "source": "office-pc.png"
+    },
+    {
+      "id": "office-planta",
+      "src": "/cast/office-planta.webp",
+      "w": 40,
+      "h": 53,
+      "frames": 1,
+      "cellW": 40,
+      "cellH": 53,
+      "source": "office-planta.png"
+    },
+    {
+      "id": "office-poster",
+      "src": "/cast/office-poster.webp",
+      "w": 59,
+      "h": 66,
+      "frames": 1,
+      "cellW": 59,
+      "cellH": 66,
+      "source": "office-poster.png"
+    },
+    {
+      "id": "office-prateleira",
+      "src": "/cast/office-prateleira.webp",
+      "w": 78,
+      "h": 61,
+      "frames": 1,
+      "cellW": 78,
+      "cellH": 61,
+      "source": "office-prateleira.png"
+    },
+    {
+      "id": "office-puff",
+      "src": "/cast/office-puff.webp",
+      "w": 62,
+      "h": 57,
+      "frames": 1,
+      "cellW": 62,
+      "cellH": 57,
+      "source": "office-puff.png"
+    },
+    {
+      "id": "office-python",
+      "src": "/cast/office-python.webp",
+      "w": 59,
+      "h": 61,
+      "frames": 1,
+      "cellW": 59,
+      "cellH": 61,
+      "source": "office-python.png"
+    },
+    {
+      "id": "office-quadro",
+      "src": "/cast/office-quadro.webp",
+      "w": 55,
+      "h": 48,
+      "frames": 1,
+      "cellW": 55,
+      "cellH": 48,
+      "source": "office-quadro.png"
+    },
+    {
+      "id": "office-rack",
+      "src": "/cast/office-rack.webp",
+      "w": 56,
+      "h": 73,
+      "frames": 1,
+      "cellW": 56,
+      "cellH": 73,
+      "source": "office-rack.png"
+    },
+    {
+      "id": "office-react",
+      "src": "/cast/office-react.webp",
+      "w": 61,
+      "h": 64,
+      "frames": 1,
+      "cellW": 61,
+      "cellH": 64,
+      "source": "office-react.png"
+    },
+    {
+      "id": "office-relogio",
+      "src": "/cast/office-relogio.webp",
+      "w": 58,
+      "h": 61,
+      "frames": 1,
+      "cellW": 58,
+      "cellH": 61,
+      "source": "office-relogio.png"
+    },
+    {
+      "id": "office-router",
+      "src": "/cast/office-router.webp",
+      "w": 57,
+      "h": 54,
+      "frames": 1,
+      "cellW": 57,
+      "cellH": 54,
+      "source": "office-router.png"
+    },
+    {
+      "id": "office-rust",
+      "src": "/cast/office-rust.webp",
+      "w": 55,
+      "h": 47,
+      "frames": 1,
+      "cellW": 55,
+      "cellH": 47,
+      "source": "office-rust.png"
+    },
+    {
+      "id": "office-servidor",
+      "src": "/cast/office-servidor.webp",
+      "w": 60,
+      "h": 78,
+      "frames": 1,
+      "cellW": 60,
+      "cellH": 78,
+      "source": "office-servidor.png"
+    },
+    {
+      "id": "office-sofa",
+      "src": "/cast/office-sofa.webp",
+      "w": 77,
+      "h": 47,
+      "frames": 1,
+      "cellW": 77,
+      "cellH": 47,
+      "source": "office-sofa.png"
+    },
+    {
+      "id": "office-tapete",
+      "src": "/cast/office-tapete.webp",
+      "w": 80,
+      "h": 53,
+      "frames": 1,
+      "cellW": 80,
+      "cellH": 53,
+      "source": "office-tapete.png"
+    },
+    {
+      "id": "office-template-basico",
+      "src": "/cast/office-template-basico.webp",
+      "w": 144,
+      "h": 150,
+      "frames": 1,
+      "cellW": 144,
+      "cellH": 150,
+      "source": "office-template-basico.png"
+    },
+    {
+      "id": "office-template-conforto",
+      "src": "/cast/office-template-conforto.webp",
+      "w": 144,
+      "h": 150,
+      "frames": 1,
+      "cellW": 144,
+      "cellH": 150,
+      "source": "office-template-conforto.png"
+    },
+    {
+      "id": "office-template-gamer",
+      "src": "/cast/office-template-gamer.webp",
+      "w": 144,
+      "h": 150,
+      "frames": 1,
+      "cellW": 144,
+      "cellH": 150,
+      "source": "office-template-gamer.png"
+    },
+    {
+      "id": "office-template-profissional",
+      "src": "/cast/office-template-profissional.webp",
+      "w": 144,
+      "h": 150,
+      "frames": 1,
+      "cellW": 144,
+      "cellH": 150,
+      "source": "office-template-profissional.png"
+    },
+    {
+      "id": "office-trofeu",
+      "src": "/cast/office-trofeu.webp",
+      "w": 42,
+      "h": 47,
+      "frames": 1,
+      "cellW": 42,
+      "cellH": 47,
+      "source": "office-trofeu.png"
+    },
+    {
       "id": "plate-battle-panic",
       "src": "/cast/plate-battle-panic.webp",
       "w": 644,
@@ -379,6 +1289,76 @@
       "cellW": 644,
       "cellH": 960,
       "source": "KACsC.jpg"
+    },
+    {
+      "id": "plate-office",
+      "src": "/cast/plate-office.webp",
+      "w": 684,
+      "h": 338,
+      "frames": 1,
+      "cellW": 684,
+      "cellH": 338,
+      "source": "office-plate.png"
+    },
+    {
+      "id": "rack-cache",
+      "src": "/cast/rack-cache.webp",
+      "w": 66,
+      "h": 58,
+      "frames": 1,
+      "cellW": 66,
+      "cellH": 58,
+      "source": "server-rack-cache.png"
+    },
+    {
+      "id": "rack-cpu",
+      "src": "/cast/rack-cpu.webp",
+      "w": 55,
+      "h": 68,
+      "frames": 1,
+      "cellW": 55,
+      "cellH": 68,
+      "source": "server-rack-cpu.png"
+    },
+    {
+      "id": "rack-gpu",
+      "src": "/cast/rack-gpu.webp",
+      "w": 60,
+      "h": 77,
+      "frames": 1,
+      "cellW": 60,
+      "cellH": 77,
+      "source": "server-rack-gpu.png"
+    },
+    {
+      "id": "rack-lb",
+      "src": "/cast/rack-lb.webp",
+      "w": 59,
+      "h": 55,
+      "frames": 1,
+      "cellW": 59,
+      "cellH": 55,
+      "source": "server-rack-lb.png"
+    },
+    {
+      "id": "rack-ram",
+      "src": "/cast/rack-ram.webp",
+      "w": 58,
+      "h": 73,
+      "frames": 1,
+      "cellW": 58,
+      "cellH": 73,
+      "source": "server-rack-ram.png"
+    },
+    {
+      "id": "rack-ssd",
+      "src": "/cast/rack-ssd.webp",
+      "w": 48,
+      "h": 66,
+      "frames": 1,
+      "cellW": 48,
+      "cellH": 66,
+      "source": "server-rack-ssd.png"
     }
   ]
 }

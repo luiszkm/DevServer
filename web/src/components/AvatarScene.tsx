@@ -4,16 +4,21 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { type ApiResult, post, put } from "@/lib/api";
 import { availableFor, resolveLook } from "@/lib/avatar";
-import { PORTRAIT_CAST_HEIGHT, THUMB_CAST_HEIGHT, castHeroId } from "@/lib/cast";
+import { NOTEBOOK_AVATAR_CAST_BOX, PORTRAIT_CAST_HEIGHT, THUMB_CAST_HEIGHT, castHeroId } from "@/lib/cast";
 import { CONNECTION_FAILED, bonusLong, canPay, insufficient, isEquipped, priceLong, priceShort, quantity, totalBonus } from "@/lib/gear";
 import { rarityOf } from "@/lib/notebook";
 import type { AvatarOption, Player } from "@/lib/types";
 import { CastSprite } from "./CastSprite";
-import { GameArt, PriceArt, RarityArt } from "./GameArt";
+import { GameArt, RarityArt } from "./GameArt";
 import { useGame } from "./GameContext";
+import { HeroAvatar } from "./HeroAvatar";
 
 type Bag = "equip" | "pocao" | "loot" | "skin";
-type Entry = { kind: "gear" | "item" | "skin"; id: string; name: string; glyph: string; tag: string; active: boolean };
+type Entry = { kind: "gear" | "item" | "skin"; id: string; name: string; glyph: string; tag: string; rarity: string; active: boolean };
+
+const BAG_ART_SIZE = 48;
+const DETAIL_ART_SIZE = 60;
+const SLOT_ART_SIZE = 32;
 
 const BAGS: { id: Bag; label: string; hint: string }[] = [
   { id: "equip", label: "EQUIP", hint: "clique para equipar" },
@@ -30,10 +35,11 @@ const SLOT_TAG: Record<string, string> = {
 export function AvatarScene() {
   const { player, catalog, setPlayer } = useGame();
   const [bag, setBag] = useState<Bag>("equip");
+  const [slotFilter, setSlotFilter] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  // Opened by using a redesign token; closed when leaving via a bag tab.
+  // Opened via the VISUAL button or using a redesign token; closed when leaving via a bag tab.
   const [editing, setEditing] = useState(false);
   // Unsaved avatar picks, shown on the preview until SALVAR or DESFAZER.
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -54,87 +60,136 @@ export function AvatarScene() {
     }
   }
 
-  function openBag(b: Bag, id: string | null = null) {
+  function openBag(b: Bag, id: string | null = null, nextSlot: string | null = null) {
     setEditing(false);
     setDraft({});
     setBag(b);
+    setSlotFilter(b === "equip" ? nextSlot : null);
     setPicked(id);
+  }
+
+  function clickSlot(slot: string) {
+    const equippedId = player.equipment[slot] ?? null;
+    if (!editing && bag === "equip" && slotFilter === slot) {
+      setSlotFilter(null);
+      return;
+    }
+    const firstForSlot = catalog.gear.find((g) => g.slot === slot && player.gear.includes(g.id))?.id ?? null;
+    openBag("equip", equippedId ?? firstForSlot, slot);
   }
 
   function openVisual() {
     setEditing(true);
+    setSlotFilter(null);
     setDraft({});
     setMessage(null);
   }
 
+  function toggleVisual() {
+    if (editing) {
+      setEditing(false);
+      setDraft({});
+      return;
+    }
+    openVisual();
+  }
+
   const preview: Player = { ...player, appearance: { ...player.appearance, ...draft } };
+  const allEquipEntries: Entry[] = catalog.gear
+    .filter((g) => player.gear.includes(g.id))
+    .map((g) => {
+      const on = isEquipped(player, g.id, g.slot);
+      return { kind: "gear", id: g.id, name: g.name, glyph: g.glyph, tag: on ? "EQUIP" : (SLOT_TAG[g.slot] ?? g.slot), rarity: g.rarity, active: on };
+    });
+
   const entries: Entry[] =
     bag === "equip"
-      ? catalog.gear
-          .filter((g) => player.gear.includes(g.id))
-          .map((g) => {
-            const on = isEquipped(player, g.id, g.slot);
-            return { kind: "gear", id: g.id, name: g.name, glyph: g.glyph, tag: on ? "EQUIP" : (SLOT_TAG[g.slot] ?? g.slot), active: on };
-          })
+      ? slotFilter
+        ? allEquipEntries.filter((e) => catalog.gear.find((g) => g.id === e.id)?.slot === slotFilter)
+        : allEquipEntries
       : bag === "skin"
         ? catalog.skins
             .filter((s) => player.skins.includes(s.id))
             .map((s) => {
               const on = player.skin === s.id;
-              return { kind: "skin", id: s.id, name: s.name, glyph: "", tag: on ? "EM USO" : s.name.replace("DEV ", "").slice(0, 7).toLowerCase(), active: on };
+              return { kind: "skin", id: s.id, name: s.name, glyph: "", tag: on ? "EM USO" : s.name.replace("DEV ", "").slice(0, 7).toLowerCase(), rarity: s.rarity, active: on };
             })
         : catalog.items
             // Shop items are the potions tab; everything else is loot from the Bug Fight.
             .filter((i) => (bag === "pocao") === !!i.price && quantity(player, i.id) > 0)
-            .map((i) => ({ kind: "item", id: i.id, name: i.name, glyph: i.glyph, tag: `x${quantity(player, i.id)}`, active: false }));
+            .map((i) => ({ kind: "item", id: i.id, name: i.name, glyph: i.glyph, tag: `x${quantity(player, i.id)}`, rarity: i.rarity, active: false }));
+
   const current = entries.find((e) => e.id === picked) ?? entries[0];
   const skin = catalog.skins.find((s) => s.id === player.skin);
-  const hint = editing ? "monte o seu dev" : BAGS.find((b) => b.id === bag)!.hint;
+  const slotFilterName = slotFilter ? (catalog.gearSlots.find((s) => s.id === slotFilter)?.name ?? slotFilter) : null;
+  const hint = editing ? "monte o seu dev" : slotFilterName ? `espaço: ${slotFilterName}` : BAGS.find((b) => b.id === bag)!.hint;
   const className = catalog.skillTrees.find((t) => t.class === player.class)?.name ?? player.class;
+  const xpPct = player.xpMax > 0 ? Math.min(100, Math.round((player.xp / player.xpMax) * 100)) : 0;
+  const equippedCount = catalog.gearSlots.filter((s) => !!player.equipment[s.id]).length;
 
   return (
     <section className="scene avatar" aria-label="AVATAR" style={{ backgroundImage: "url(/art/background/scene-floresta.png)" }}>
-      <h1 className="pixel avatar-title">AVATAR E INVENTÁRIO</h1>
       <div className="panel avatar-sheet">
-        <span className="pixel avatar-sheet-title">AVATAR</span>
-        <div className="avatar-sheet-top">
-          <div className="avatar-preview">
-            <CastSprite id={castHeroId(player.body, "idle")} alt="herói" height={PORTRAIT_CAST_HEIGHT} className="avatar-hero" anim="idle" skin={player.skin} />
+        <div className="avatar-header">
+          <div className="avatar-id-main">
+            <span className="pixel avatar-dev-name">{player.devName}</span>
+            <span className="pixel avatar-class-pill">{className}</span>
           </div>
-          <dl className="avatar-identity">
-            <div><dt className="term">NOME</dt><dd className="pixel">{player.devName}</dd></div>
-            <div><dt className="term">NÍVEL</dt><dd className="pixel">{player.level}</dd></div>
-            <div><dt className="term">XP</dt><dd className="pixel">{`${player.xp}/${player.xpMax}`}</dd></div>
-            <div><dt className="term">CLASSE</dt><dd className="pixel">{className}</dd></div>
-          </dl>
+          <div className="avatar-xp-row">
+            <span className="pixel avatar-lvl">{`NV ${player.level}`}</span>
+            <div className="avatar-xp-track" aria-hidden="true">
+              <div className="avatar-xp-fill" style={{ width: `${xpPct}%` }} />
+            </div>
+            <span className="term avatar-xp-text">{`${player.xp}/${player.xpMax}`}</span>
+          </div>
         </div>
+
         <div className="avatar-stats" aria-label="atributos">
-          <span className="term">{`HP máx ${player.hpMax}`}</span>
-          <span className="term">{`dano +${totalBonus(catalog, player, "dmg")}%`}</span>
-          <span className="term">{`SP +${totalBonus(catalog, player, "sp")}`}</span>
+          <span className="term avatar-stat hp">{`HP máx ${player.hpMax}`}</span>
+          <span className="term avatar-stat dmg">{`dano +${totalBonus(catalog, player, "dmg")}%`}</span>
+          <span className="term avatar-stat sp">{`SP +${totalBonus(catalog, player, "sp")}`}</span>
         </div>
-        <Link href="/notebook" className="notebook-link">
-          <img src={`/art/sprite/notebook-${player.notebook.rarity}.png`} alt="" width={32} height={24} />
-          <span className="pixel">NOTEBOOK</span>
-          <span className="term">{rarityOf(catalog, player).name}</span>
-          <span className="term">{`NV ${player.notebook.level}`}</span>
-        </Link>
-        <div className="avatar-slots" role="group" aria-label="slots">
-          {catalog.gearSlots.map((s) => slotButton(s.id))}
+
+        <div className="avatar-doll">
+          <div className="avatar-slots" role="group" aria-label="slots">
+            {catalog.gearSlots.map((s) => slotButton(s.id))}
+          </div>
+
+          <div className="avatar-stage">
+            <div className="avatar-preview">
+              {editing ? (
+                <HeroAvatar look={preview} anim="idle" className="avatar-hero avatar-hero-canvas" />
+              ) : (
+                <CastSprite id={castHeroId(player.body, "idle")} alt="herói" height={PORTRAIT_CAST_HEIGHT} className="avatar-hero" anim="idle" skin={player.skin} />
+              )}
+            </div>
+            <span className="term avatar-skin-name">{skin?.name}</span>
+            <span className="term avatar-equip-count">{`${equippedCount}/${catalog.gearSlots.length} equipados`}</span>
+            <button
+              type="button"
+              className={`avatar-visual-toggle pixel${editing ? " active" : ""}`}
+              aria-pressed={editing}
+              onClick={toggleVisual}
+            >
+              {editing ? "VOLTAR" : "VISUAL"}
+            </button>
+          </div>
+
+          <Link href="/notebook" className="notebook-link avatar-notebook-card">
+            <GameArt kind="notebook" id={player.notebook.rarity} scale={1} size={NOTEBOOK_AVATAR_CAST_BOX} alt="" fallback="[NB]" />
+            <span className="avatar-nb-text">
+              <span className="pixel avatar-nb-title">NOTEBOOK</span>
+              <span className="term avatar-nb-meta">{`${rarityOf(catalog, player).name} · NV ${player.notebook.level}`}</span>
+            </span>
+          </Link>
         </div>
-        <div className="avatar-money term">
-          <span><PriceArt currency="coins" />{player.coins}</span>
-          <span><PriceArt currency="gems" />{player.gems}</span>
-        </div>
-        <span className="term avatar-skin-name">{skin?.name}</span>
       </div>
 
       <div className="avatar-bag">
         <div className="panel panel-wood avatar-bag-head">
-          <span className="pixel">INVENTÁRIO</span>
+          <span className="pixel">{editing ? "EDITOR VISUAL" : "INVENTÁRIO"}</span>
           <span className="term">{hint}</span>
         </div>
-        {editing ? editor() : cells()}
         <div className="avatar-tabs" role="tablist" aria-label="abas da mochila">
           {BAGS.map((b) => (
             <button key={b.id} type="button" role="tab" aria-selected={!editing && bag === b.id} className="avatar-tab pixel" onClick={() => openBag(b.id)}>
@@ -142,10 +197,19 @@ export function AvatarScene() {
             </button>
           ))}
         </div>
+        {!editing && slotFilterName && (
+          <div className="avatar-filter-bar" role="region" aria-label="filtro de espaço">
+            <span className="term">{`FILTRO: ${slotFilterName} (${entries.length})`}</span>
+            <button type="button" className="avatar-filter-clear pixel" onClick={() => setSlotFilter(null)}>
+              VER TODOS
+            </button>
+          </div>
+        )}
+        {editing ? editor() : cells()}
         <div className="panel avatar-detail" role="region" aria-label="detalhe do item">
           {detail()}
           <p className="term avatar-status" role="status">
-            {message ?? "vista skins e equipe o que comprou na Loja."}
+            {message ?? "clique num espaço do avatar para filtrar ou escolha um item abaixo."}
           </p>
         </div>
       </div>
@@ -156,10 +220,21 @@ export function AvatarScene() {
     const id = player.equipment[slot];
     const g = id ? catalog.gear.find((x) => x.id === id) : undefined;
     const name = catalog.gearSlots.find((s) => s.id === slot)?.name ?? slot;
+    const selected = !editing && bag === "equip" && slotFilter === slot;
     return (
-      <button key={slot} type="button" className="avatar-slot" data-slot={slot} data-filled={!!g} onClick={() => openBag("equip", g?.id ?? null)}>
+      <button
+        key={slot}
+        type="button"
+        className="avatar-slot"
+        data-slot={slot}
+        data-filled={!!g}
+        data-selected={selected ? "true" : "false"}
+        aria-pressed={selected}
+        title={g ? `${g.name} (${name})` : `${name} (vazio)`}
+        onClick={() => clickSlot(slot)}
+      >
         <span className="pixel avatar-slot-glyph">
-          {g ? <GameArt kind="gear" id={g.id} scale={2} alt="" fallback={g.glyph} /> : "[ ]"}
+          {g ? <GameArt kind="gear" id={g.id} scale={2} size={SLOT_ART_SIZE} alt="" fallback={g.glyph} /> : "+"}
         </span>
         <span className="term avatar-slot-label">{g ? g.name : name}</span>
       </button>
@@ -169,24 +244,34 @@ export function AvatarScene() {
   function cells() {
     return (
       <div className="panel avatar-cells" role="region" aria-label="mochila">
-        {entries.map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            className="avatar-cell"
-            data-entry={e.id}
-            data-active={e.active}
-            aria-pressed={current?.id === e.id}
-            onClick={() => setPicked(e.id)}
-          >
-            {e.kind === "skin" ? (
-              <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="avatar-cell-sprite" skin={e.id} />
-            ) : (
-              <GameArt kind={e.kind} id={e.id} scale={2} alt={e.name} fallback={e.glyph} />
-            )}
-            <span className="term avatar-cell-tag">{e.tag}</span>
-          </button>
-        ))}
+        {entries.length === 0 ? (
+          <div className="avatar-empty term">
+            {slotFilterName ? `nenhum item para ${slotFilterName} ainda — veja na Loja.` : "nenhum item nesta aba."}
+          </div>
+        ) : (
+          entries.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              className="avatar-cell"
+              data-entry={e.id}
+              data-active={e.active}
+              data-rarity={e.rarity}
+              aria-pressed={current?.id === e.id}
+              onClick={() => setPicked(e.id)}
+            >
+              <span className="avatar-cell-art">
+                {e.kind === "skin" ? (
+                  <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="avatar-cell-sprite" skin={e.id} />
+                ) : (
+                  <GameArt kind={e.kind} id={e.id} scale={2} size={BAG_ART_SIZE} alt={e.name} fallback={e.glyph} />
+                )}
+              </span>
+              <span className="term avatar-cell-name">{e.name}</span>
+              <span className="term avatar-cell-tag">{e.tag}</span>
+            </button>
+          ))
+        )}
       </div>
     );
   }
@@ -324,8 +409,10 @@ export function AvatarScene() {
     if (!current) {
       return (
         <>
-          <span className="pixel avatar-detail-name">MOCHILA VAZIA</span>
-          <span className="term">nada nesta aba ainda — derrote bugs e compre na Loja.</span>
+          <span className="pixel avatar-detail-name">{slotFilterName ? `SEM ${slotFilterName}` : "MOCHILA VAZIA"}</span>
+          <span className="term">
+            {slotFilterName ? `você ainda não possui equipamentos para ${slotFilterName}.` : "nada nesta aba ainda — derrote bugs e compre na Loja."}
+          </span>
         </>
       );
     }
@@ -334,17 +421,21 @@ export function AvatarScene() {
       const slot = catalog.gearSlots.find((s) => s.id === g.slot)?.name ?? g.slot;
       return (
         <>
-          <DetailHead icon={<GameArt kind="gear" id={g.id} scale={2} alt="" fallback={g.glyph} />} name={g.name} rarity={g.rarity} />
-          <span className="term">{`${g.description} · ${slot} · ${bonusLong(g.bonus)}`}</span>
-          {current.active ? (
-            <button type="button" className="btn btn-dark" disabled={pending} onClick={() => run(`/api/me/gear/${g.id}/unequip`, "ITEM REMOVIDO")}>
-              REMOVER
-            </button>
-          ) : (
-            <button type="button" className="btn btn-green" disabled={pending} onClick={() => run(`/api/me/gear/${g.id}/equip`, "ITEM EQUIPADO")}>
-              EQUIPAR
-            </button>
-          )}
+          <DetailHead icon={<GameArt kind="gear" id={g.id} scale={2} size={DETAIL_ART_SIZE} alt="" fallback={g.glyph} />} name={g.name} rarity={g.rarity} />
+          <div className="avatar-detail-meta">
+            <span className="term avatar-detail-desc">{`${g.description} · ${slot} · ${bonusLong(g.bonus)}`}</span>
+          </div>
+          <div className="avatar-detail-actions">
+            {current.active ? (
+              <button type="button" className="btn btn-dark" disabled={pending} onClick={() => run(`/api/me/gear/${g.id}/unequip`, "ITEM REMOVIDO")}>
+                REMOVER
+              </button>
+            ) : (
+              <button type="button" className="btn btn-green" disabled={pending} onClick={() => run(`/api/me/gear/${g.id}/equip`, "ITEM EQUIPADO")}>
+                EQUIPAR
+              </button>
+            )}
+          </div>
         </>
       );
     }
@@ -352,38 +443,48 @@ export function AvatarScene() {
       const s = catalog.skins.find((x) => x.id === current.id)!;
       return (
         <>
-          <DetailHead icon="SKN" name={s.name} rarity={s.rarity} />
+          <DetailHead
+            icon={<CastSprite id={castHeroId(player.body, "idle")} alt="" height={54} skin={s.id} className="avatar-detail-skin" />}
+            name={s.name}
+            rarity={s.rarity}
+          />
           <span className="term">{s.description}</span>
-          <button
-            type="button"
-            className={`btn ${current.active ? "btn-locked" : "btn-green"}`}
-            disabled={pending || current.active}
-            onClick={() => run(`/api/me/skins/${s.id}/equip`, "SKIN EQUIPADA")}
-          >
-            {current.active ? "EM USO" : "VESTIR"}
-          </button>
+          <div className="avatar-detail-actions">
+            <button
+              type="button"
+              className={`btn ${current.active ? "btn-locked" : "btn-green"}`}
+              disabled={pending || current.active}
+              onClick={() => run(`/api/me/skins/${s.id}/equip`, "SKIN EQUIPADA")}
+            >
+              {current.active ? "EM USO" : "VESTIR"}
+            </button>
+          </div>
         </>
       );
     }
     const it = catalog.items.find((x) => x.id === current.id)!;
     return (
       <>
-        <DetailHead icon={<GameArt kind="item" id={it.id} scale={2} alt="" fallback={it.glyph} />} name={it.name} rarity={it.rarity} />
-        <span className="term">{it.description}</span>
-        <span className="term">{`quantidade: ${quantity(player, it.id)}`}</span>
-        {it.id === "redesign_token" && (
-          <button type="button" className="btn btn-green" disabled={pending} onClick={openVisual}>
-            USAR
+        <DetailHead icon={<GameArt kind="item" id={it.id} scale={2} size={DETAIL_ART_SIZE} alt="" fallback={it.glyph} />} name={it.name} rarity={it.rarity} />
+        <div className="avatar-detail-meta">
+          <span className="term">{it.description}</span>
+          <span className="term avatar-detail-qty">{`quantidade: ${quantity(player, it.id)}`}</span>
+        </div>
+        <div className="avatar-detail-actions">
+          {it.id === "redesign_token" && (
+            <button type="button" className="btn btn-green" disabled={pending} onClick={openVisual}>
+              USAR
+            </button>
+          )}
+          {!!it.xp && (
+            <button type="button" className="btn btn-green" disabled={pending} onClick={() => run(`/api/me/items/${it.id}/use`, `+${it.xp} XP`)}>
+              USAR
+            </button>
+          )}
+          <button type="button" className="btn btn-dark" disabled={pending} onClick={() => run(`/api/me/items/${it.id}/discard`, `-1 ${it.name}`)}>
+            DESCARTAR 1
           </button>
-        )}
-        {!!it.xp && (
-          <button type="button" className="btn btn-green" disabled={pending} onClick={() => run(`/api/me/items/${it.id}/use`, `+${it.xp} XP`)}>
-            USAR
-          </button>
-        )}
-        <button type="button" className="btn btn-dark" disabled={pending} onClick={() => run(`/api/me/items/${it.id}/discard`, `-1 ${it.name}`)}>
-          DESCARTAR 1
-        </button>
+        </div>
       </>
     );
   }

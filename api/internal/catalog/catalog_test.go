@@ -628,9 +628,13 @@ func TestCatalog_ServesOffice(t *testing.T) {
 	}
 	o := b.Office
 
-	zones := []string{"parede|PAREDE|8", "piso|PISO|24"}
+	zones := []string{
+		"mesa|MESA|1", "cadeira|CADEIRA|1", "notebook|NOTEBOOK|1", "monitor|MONITORES|3",
+		"mesa_item|NA MESA|2", "quadro|QUADROS|6", "planta|PLANTAS|4", "sofa|SOFÁ|1", "tapete|TAPETE|1",
+		"estante|ESTANTE|2", "decor|DECORAÇÃO|3", "tech|TECH|2", "mascote|MASCOTES|2",
+	}
 	if len(o.Zones) != len(zones) {
-		t.Fatalf("zones = %d, want 2", len(o.Zones))
+		t.Fatalf("zones = %d, want %d", len(o.Zones), len(zones))
 	}
 	for i, z := range o.Zones {
 		if got := fmt.Sprintf("%s|%s|%d", z.ID, z.Name, z.Cells); got != zones[i] {
@@ -654,51 +658,51 @@ func TestCatalog_ServesOffice(t *testing.T) {
 
 	// id, category, name, zone, price, comfort, bonus - the fields the office-keyart plan fixes, for all 45.
 	furniture := [][7]string{
-		{"mesa", "moveis", "MESA EM L", "piso", "coins 60", "8", "xp 3"},
-		{"cadeira_gamer", "moveis", "CADEIRA GAMER", "piso", "gems 40", "10", "spregen 1"},
-		{"monitor", "moveis", "MONITOR", "piso", "gems 30", "6", "deploy 2"},
-		{"laptop", "moveis", "LAPTOP", "piso", "coins 80", "5", "xp 2"},
-		{"estante", "moveis", "ESTANTE DE LIVROS", "piso", "coins 45", "6", "xp 2"},
-		{"sofa", "moveis", "SOFÁ", "piso", "coins 90", "12", "spregen 1"},
-		{"puff", "moveis", "PUFF", "piso", "coins 40", "7", "-"},
-		{"cama", "moveis", "CAMA", "piso", "coins 120", "14", "spregen 2"},
-		{"gaveteiro", "moveis", "GAVETEIRO", "piso", "coins 35", "4", "-"},
-		{"prateleira", "moveis", "PRATELEIRA", "parede", "coins 30", "4", "xp 1"},
-		{"planta", "moveis", "PLANTA DE CANTO", "piso", "coins 25", "5", "-"},
-		{"luminaria", "moveis", "LUMINÁRIA", "piso", "coins 25", "5", "-"},
-		{"setup2", "moveis", "SETUP 2 TELAS", "piso", "gems 90", "14", "deploy 5"},
-		{"cafeteira", "moveis", "CAFETEIRA", "piso", "coins 55", "7", "spregen 2"},
-		{"quadro", "decoracoes", "QUADRO", "parede", "coins 20", "3", "-"},
-		{"poster", "decoracoes", "PÔSTER RETRÔ", "parede", "coins 20", "4", "-"},
-		{"relogio", "decoracoes", "RELÓGIO", "parede", "coins 30", "3", "deploy 1"},
-		{"trofeu", "decoracoes", "TROFÉU", "piso", "gems 25", "6", "xp 2"},
-		{"guitarra", "decoracoes", "GUITARRA", "piso", "coins 70", "8", "spregen 1"},
-		{"estatua", "decoracoes", "ESTÁTUA", "piso", "gems 30", "7", "-"},
-		{"livros", "decoracoes", "LIVROS", "piso", "coins 20", "3", "xp 1"},
-		{"almofada", "decoracoes", "ALMOFADA", "piso", "coins 15", "3", "-"},
-		{"tapete", "decoracoes", "TAPETE PIXELADO", "piso", "coins 30", "4", "-"},
-		{"caixa", "decoracoes", "CAIXA", "piso", "coins 10", "1", "-"},
-		{"camiseta", "decoracoes", "CAMISETA", "parede", "coins 25", "3", "-"},
-		{"boneco", "decoracoes", "BONECO", "piso", "coins 35", "4", "-"},
-		{"neon", "decoracoes", "LETREIRO NEON", "parede", "gems 35", "12", "-"},
-		{"kanban", "decoracoes", "QUADRO KANBAN", "parede", "coins 50", "5", "xp 2"},
-		{"janela", "decoracoes", "JANELA COM VISTA", "parede", "gems 60", "15", "-"},
-		{"servidor", "tecnologias", "SERVIDOR", "piso", "gems 80", "8", "deploy 5"},
-		{"pc", "tecnologias", "PC", "piso", "coins 150", "7", "deploy 3"},
-		{"nas", "tecnologias", "NAS", "piso", "gems 50", "5", "deploy 3"},
-		{"router", "tecnologias", "ROUTER", "piso", "coins 60", "4", "deploy 2"},
-		{"nuvem", "tecnologias", "NUVEM", "parede", "gems 45", "10", "deploy 3"},
-		{"painel", "tecnologias", "PAINEL", "parede", "gems 55", "6", "xp 3"},
-		{"monitor_ops", "tecnologias", "MONITORAMENTO", "piso", "gems 40", "5", "deploy 2"},
-		{"rack", "tecnologias", "RACK CASEIRO", "piso", "gems 70", "9", "deploy 6"},
-		{"github", "mascotes", "GITHUB", "piso", "gems 50", "10", "xp 3"},
-		{"python", "mascotes", "PYTHON", "piso", "gems 50", "10", "xp 3"},
-		{"java", "mascotes", "JAVA", "piso", "gems 45", "9", "spregen 1"},
-		{"go", "mascotes", "GO", "piso", "gems 50", "10", "deploy 3"},
-		{"nodejs", "mascotes", "NODE.JS", "piso", "gems 45", "9", "spregen 1"},
-		{"react", "mascotes", "REACT", "piso", "gems 45", "9", "xp 2"},
-		{"rust", "mascotes", "RUST", "piso", "gems 55", "10", "spregen 2"},
-		{"docker", "mascotes", "DOCKER", "piso", "gems 55", "10", "deploy 4"},
+		{"mesa", "moveis", "MESA EM L", "mesa", "coins 60", "8", "xp 3"},
+		{"cadeira_gamer", "moveis", "CADEIRA GAMER", "cadeira", "gems 40", "10", "spregen 1"},
+		{"monitor", "moveis", "MONITOR", "monitor", "gems 30", "6", "deploy 2"},
+		{"laptop", "moveis", "LAPTOP", "notebook", "coins 80", "5", "xp 2"},
+		{"estante", "moveis", "ESTANTE DE LIVROS", "estante", "coins 45", "6", "xp 2"},
+		{"sofa", "moveis", "SOFÁ", "sofa", "coins 90", "12", "spregen 1"},
+		{"puff", "moveis", "PUFF", "sofa", "coins 40", "7", "-"},
+		{"cama", "moveis", "CAMA", "sofa", "coins 120", "14", "spregen 2"},
+		{"gaveteiro", "moveis", "GAVETEIRO", "estante", "coins 35", "4", "-"},
+		{"prateleira", "moveis", "PRATELEIRA", "quadro", "coins 30", "4", "xp 1"},
+		{"planta", "moveis", "PLANTA DE CANTO", "planta", "coins 25", "5", "-"},
+		{"luminaria", "moveis", "LUMINÁRIA", "decor", "coins 25", "5", "-"},
+		{"setup2", "moveis", "SETUP 2 TELAS", "monitor", "gems 90", "14", "deploy 5"},
+		{"cafeteira", "moveis", "CAFETEIRA", "mesa_item", "coins 55", "7", "spregen 2"},
+		{"quadro", "decoracoes", "QUADRO", "quadro", "coins 20", "3", "-"},
+		{"poster", "decoracoes", "PÔSTER RETRÔ", "quadro", "coins 20", "4", "-"},
+		{"relogio", "decoracoes", "RELÓGIO", "quadro", "coins 30", "3", "deploy 1"},
+		{"trofeu", "decoracoes", "TROFÉU", "mesa_item", "gems 25", "6", "xp 2"},
+		{"guitarra", "decoracoes", "GUITARRA", "decor", "coins 70", "8", "spregen 1"},
+		{"estatua", "decoracoes", "ESTÁTUA", "mesa_item", "gems 30", "7", "-"},
+		{"livros", "decoracoes", "LIVROS", "estante", "coins 20", "3", "xp 1"},
+		{"almofada", "decoracoes", "ALMOFADA", "decor", "coins 15", "3", "-"},
+		{"tapete", "decoracoes", "TAPETE PIXELADO", "tapete", "coins 30", "4", "-"},
+		{"caixa", "decoracoes", "CAIXA", "decor", "coins 10", "1", "-"},
+		{"camiseta", "decoracoes", "CAMISETA", "quadro", "coins 25", "3", "-"},
+		{"boneco", "decoracoes", "BONECO", "mesa_item", "coins 35", "4", "-"},
+		{"neon", "decoracoes", "LETREIRO NEON", "quadro", "gems 35", "12", "-"},
+		{"kanban", "decoracoes", "QUADRO KANBAN", "quadro", "coins 50", "5", "xp 2"},
+		{"janela", "decoracoes", "JANELA COM VISTA", "quadro", "gems 60", "15", "-"},
+		{"servidor", "tecnologias", "SERVIDOR", "tech", "gems 80", "8", "deploy 5"},
+		{"pc", "tecnologias", "PC", "tech", "coins 150", "7", "deploy 3"},
+		{"nas", "tecnologias", "NAS", "tech", "gems 50", "5", "deploy 3"},
+		{"router", "tecnologias", "ROUTER", "mesa_item", "coins 60", "4", "deploy 2"},
+		{"nuvem", "tecnologias", "NUVEM", "quadro", "gems 45", "10", "deploy 3"},
+		{"painel", "tecnologias", "PAINEL", "quadro", "gems 55", "6", "xp 3"},
+		{"monitor_ops", "tecnologias", "MONITORAMENTO", "monitor", "gems 40", "5", "deploy 2"},
+		{"rack", "tecnologias", "RACK CASEIRO", "tech", "gems 70", "9", "deploy 6"},
+		{"github", "mascotes", "GITHUB", "mascote", "gems 50", "10", "xp 3"},
+		{"python", "mascotes", "PYTHON", "mascote", "gems 50", "10", "xp 3"},
+		{"java", "mascotes", "JAVA", "mascote", "gems 45", "9", "spregen 1"},
+		{"go", "mascotes", "GO", "mascote", "gems 50", "10", "deploy 3"},
+		{"nodejs", "mascotes", "NODE.JS", "mascote", "gems 45", "9", "spregen 1"},
+		{"react", "mascotes", "REACT", "mascote", "gems 45", "9", "xp 2"},
+		{"rust", "mascotes", "RUST", "mascote", "gems 55", "10", "spregen 2"},
+		{"docker", "mascotes", "DOCKER", "mascote", "gems 55", "10", "deploy 4"},
 	}
 	// glyph, color, description of the 12 pieces that predate the keyart, unchanged.
 	kept := map[string][3]string{
@@ -820,10 +824,10 @@ func TestCatalog_ServesOfficeLightsAndTemplates(t *testing.T) {
 		}
 	}
 	templates := []string{
-		"basico|BÁSICO|parede 2 quadro,parede 5 relogio,piso 0 planta,piso 2 mesa,piso 3 laptop,piso 7 luminaria,piso 11 tapete",
-		"conforto|CONFORTO|parede 1 prateleira,parede 4 quadro,parede 6 janela,piso 0 estante,piso 1 sofa,piso 3 luminaria,piso 5 mesa,piso 7 planta,piso 10 tapete,piso 12 puff,piso 17 almofada",
-		"profissional|PROFISSIONAL|parede 1 kanban,parede 3 janela,parede 5 painel,piso 0 servidor,piso 1 rack,piso 3 mesa,piso 4 setup2,piso 6 cafeteira,piso 7 planta,piso 11 tapete,piso 12 cadeira_gamer",
-		"gamer|GAMER|parede 2 neon,parede 5 nuvem,parede 7 poster,piso 0 pc,piso 1 router,piso 3 setup2,piso 5 boneco,piso 6 puff,piso 7 guitarra,piso 11 cadeira_gamer,piso 12 tapete",
+		"basico|BÁSICO|quadro 2 quadro,quadro 4 relogio,planta 0 planta,mesa 0 mesa,notebook 0 laptop,decor 0 luminaria,tapete 0 tapete",
+		"conforto|CONFORTO|quadro 0 prateleira,quadro 2 quadro,quadro 3 janela,estante 0 estante,sofa 0 sofa,decor 0 luminaria,mesa 0 mesa,planta 0 planta,tapete 0 tapete,decor 1 almofada",
+		"profissional|PROFISSIONAL|quadro 2 kanban,quadro 3 janela,quadro 5 painel,tech 0 servidor,tech 1 rack,mesa 0 mesa,monitor 0 setup2,mesa_item 0 cafeteira,planta 0 planta,tapete 0 tapete,cadeira 0 cadeira_gamer",
+		"gamer|GAMER|quadro 2 neon,quadro 3 nuvem,quadro 4 poster,tech 0 pc,mesa_item 0 router,monitor 0 setup2,mesa_item 1 boneco,sofa 0 puff,decor 1 guitarra,cadeira 0 cadeira_gamer,tapete 0 tapete",
 	}
 	if len(o.Templates) != len(templates) {
 		t.Fatalf("templates = %d, want 4", len(o.Templates))

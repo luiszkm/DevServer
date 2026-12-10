@@ -1,7 +1,7 @@
 import type { BattleEvent } from "./types";
 
 export type HeroAnim = "lunge" | "hit" | "cast" | "fall" | "flee" | "special";
-export type EnemyAnim = "lunge" | "hit" | "defeat";
+export type EnemyAnim = "lunge" | "cast" | "hit" | "defeat";
 /** A battle FX id: resolved via CAST_FX when present, or `/art/fx/<id>.png`. */
 export type FxId = "slash" | "impact" | "code" | "data" | "bolt" | "scan" | "heal" | "shield" | "ship" | "glitch" | "earth" | "ice" | "arc" | "vortex";
 export type Tone = "damage" | "crit" | "heal" | "sp" | "info" | "reward";
@@ -45,7 +45,31 @@ export function fxOf(command?: string): FxId {
   return (command && COMMAND_FX[command]) || "slash";
 }
 
+// Signature counter-attack VFX per enemy/boss; anything unmapped lands an impact.
+const ENEMY_COUNTER_FX: Record<string, FxId> = {
+  vila: "glitch",
+  slime: "impact",
+  slime_verde: "ice",
+  floresta: "arc",
+  mercado: "glitch",
+  caverna: "slash",
+  monstro: "earth",
+  torre: "bolt",
+  nuvem: "vortex",
+  boss_vila: "code",
+  boss_floresta: "data",
+  boss_mercado: "bolt",
+  boss_caverna: "glitch",
+  boss_torre: "vortex",
+  boss_nuvem: "code",
+};
+
+export function enemyCounterFx(enemyId?: string): FxId {
+  return (enemyId && ENEMY_COUNTER_FX[enemyId]) || "impact";
+}
+
 const HIT_MS = 600;
+const BOSS_HIT_MS = 680;
 const BEAT_MS = 450;
 const LIMIT_MS = 1200;
 
@@ -53,7 +77,7 @@ const LIMIT_MS = 1200;
  * `limitLabel` is the label of the command when it is a limit command (a class special): its
  * damage plays the `ship` strip for 1.2s with the label in the float.
  */
-export function beatOf(e: BattleEvent, limitLabel?: string): Beat {
+export function beatOf(e: BattleEvent, limitLabel?: string, enemy?: { id: string; boss?: boolean }): Beat {
   const n = e.amount ?? 0;
   switch (e.type) {
     case "damage":
@@ -95,15 +119,18 @@ export function beatOf(e: BattleEvent, limitLabel?: string): Beat {
         heroHp: e.stat === "hp" ? n : undefined,
         ms: BEAT_MS,
       };
-    case "counter":
+    case "counter": {
+      const boss = !!enemy?.boss;
       return {
         hero: "hit",
-        enemy: "lunge",
-        fx: { id: e.blocked ? "shield" : "impact", on: "hero" },
+        enemy: boss ? "cast" : "lunge",
+        fx: { id: e.blocked ? "shield" : enemyCounterFx(enemy?.id), on: "hero" },
         float: { text: `-${n}`, tone: "damage", on: "hero" },
+        ...(boss && !e.blocked ? { shake: true } : {}),
         heroHp: -n,
-        ms: HIT_MS,
+        ms: boss ? BOSS_HIT_MS : HIT_MS,
       };
+    }
     case "victory":
       return { enemy: "defeat", ms: 700 };
     case "reward":
