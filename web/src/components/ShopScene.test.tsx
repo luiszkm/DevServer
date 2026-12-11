@@ -516,8 +516,14 @@ describe("ShopScene avatar styles", () => {
     expect(status("hair_azul")).toBe("NO GUARDA-ROUPA");
     expect(status("hair_topete")).toBe("30g");
     expect(status("top_jaqueta")).toBe("150c");
-    expect(card("hair_topete").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
-    expect(card("hair_moicano").querySelector("img")).toHaveAttribute("src", "/cast/hero-m-idle.webp");
+    expect(card("hair_moicano").querySelector("img")).toHaveAttribute("src", "/cast/look-hair-moicano.webp");
+    expect(card("hair_topete").querySelector("img")).toHaveAttribute("src", "/cast/look-hair-topete.webp");
+    expect(card("hair_azul").querySelector("img")).toHaveAttribute("src", "/cast/look-m-hair-azul.webp");
+    expect(card("beard_lenhador").querySelector("img")).toHaveAttribute("src", "/cast/look-beard-lenhador.webp");
+    expect(card("glasses_cyber").querySelector("img")).toHaveAttribute("src", "/cast/look-glasses-cyber.webp");
+    expect(card("top_jaqueta").querySelector("img")).toHaveAttribute("src", "/cast/look-top-jaqueta.webp");
+    expect(card("laptop_gamer").querySelector("img")).toHaveAttribute("src", "/cast/look-laptop-gamer.webp");
+    expect(card("hair_azul").querySelectorAll(".shop-look-swatch > span")).toHaveLength(4);
   });
 
   it.each([

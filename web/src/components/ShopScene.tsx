@@ -10,6 +10,7 @@ import {
   SHOP_NPC_CAST_HEIGHT,
   THUMB_CAST_HEIGHT,
   castHeroId,
+  castLookId,
 } from "@/lib/cast";
 import {
   CONNECTION_FAILED,
@@ -37,6 +38,15 @@ const SHOP_TABS: { id: ShopTab; label: string; title: string }[] = [
   { id: "estilos", label: "ESTILOS", title: "ESTILOS DO AVATAR" },
   { id: "forja", label: "FORJA", title: "FORJA" },
 ];
+
+const LOOK_DESC: Record<string, string> = {
+  hair: "Novo corte exclusivo para o seu dev. Compre uma vez e troque quando quiser no Avatar.",
+  hairColor: "Tintura especial para o cabelo do seu dev. Fica salva no guarda-roupa.",
+  beard: "Estilo de barba exclusivo para o rosto do seu dev. Fica salvo no guarda-roupa.",
+  glasses: "Acessório facial de destaque para o seu dev. Compre e equipe quando quiser.",
+  top: "Peça exclusiva de vestuário para o seu dev. Disponível sempre no editor visual.",
+  laptop: "Visual customizado para o notebook carregado pelo seu dev.",
+};
 
 // What a forge recipe can do for this player, in the button's priority order.
 function forgeState(player: Player, r: Recipe) {
@@ -238,12 +248,28 @@ export function ShopScene() {
               <button
                 key={o.id}
                 type="button"
-                className="shop-card shop-skin"
+                className="shop-card shop-skin shop-look"
                 data-card={o.id}
+                data-part={o.part}
                 aria-pressed={picked("look", o.id)}
                 onClick={() => setSel({ kind: "look", id: o.id })}
               >
-                <CastSprite id={castHeroId(player.body, "idle")} alt="" height={THUMB_CAST_HEIGHT} className="shop-skin-sprite" skin={player.skin} />
+                <div className="shop-look-frame">
+                  <CastSprite
+                    id={castLookId(o.id, player.body)}
+                    alt={o.name}
+                    height={THUMB_CAST_HEIGHT}
+                    className="shop-skin-sprite shop-look-avatar"
+                    skin={o.ramp ? undefined : player.skin}
+                  />
+                  {o.ramp && (
+                    <span className="shop-look-swatch" aria-hidden="true">
+                      {o.ramp.map((hex) => (
+                        <span key={hex} style={{ background: hex }} />
+                      ))}
+                    </span>
+                  )}
+                </div>
                 <span className="pixel shop-card-name">{o.name}</span>
                 <span className="term shop-bonus">{partName(o.part)}</span>
                 <span className="pixel shop-status">{lookStatus(o)}</span>
@@ -400,10 +426,27 @@ export function ShopScene() {
       : () => run(`/api/me/shop/looks/${o.id}`, `${o.name} COMPRADO`);
     return (
       <>
-        <CastSprite id={castHeroId(player.body, "idle")} alt="" height={PORTRAIT_CAST_HEIGHT} className="shop-detail-sprite" skin={player.skin} />
+        <div className="shop-look-stage">
+          <CastSprite
+            id={castLookId(o.id, player.body)}
+            alt={o.name}
+            height={PORTRAIT_CAST_HEIGHT}
+            className="shop-detail-sprite shop-look-detail-avatar"
+            skin={o.ramp ? undefined : player.skin}
+          />
+          {o.ramp && (
+            <span className="shop-look-swatch shop-look-swatch-lg" aria-hidden="true">
+              {o.ramp.map((hex) => (
+                <span key={hex} style={{ background: hex }} />
+              ))}
+            </span>
+          )}
+        </div>
         <span className="pixel shop-rarity">{partName(o.part)}</span>
         <span className="pixel shop-detail-name">{o.name}</span>
-        <span className="term shop-desc">Estilo extra para o seu dev. Compre e use quando quiser na Loja.</span>
+        <span className="term shop-desc">
+          {LOOK_DESC[o.part] ?? "Estilo extra para o seu dev. Compre e use quando quiser na Loja."}
+        </span>
         <span className="term">{`custo: ${owned ? "já possui" : priceLong(o.price)}`}</span>
         <div className="shop-spacer" />
         <button type="button" className={`btn ${!worn && (owned || afford) ? "btn-green" : "btn-locked"}`}

@@ -1359,6 +1359,136 @@
       "cellW": 48,
       "cellH": 66,
       "source": "server-rack-ssd.png"
+    },
+    {
+      "id": "look-hair-moicano",
+      "src": "/cast/look-hair-moicano.webp",
+      "w": 152,
+      "h": 384,
+      "frames": 1,
+      "cellW": 152,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-hair-topete",
+      "src": "/cast/look-hair-topete.webp",
+      "w": 173,
+      "h": 384,
+      "frames": 1,
+      "cellW": 173,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-hair-trancas",
+      "src": "/cast/look-hair-trancas.webp",
+      "w": 211,
+      "h": 384,
+      "frames": 1,
+      "cellW": 211,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-beard-lenhador",
+      "src": "/cast/look-beard-lenhador.webp",
+      "w": 185,
+      "h": 384,
+      "frames": 1,
+      "cellW": 185,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-glasses-cyber",
+      "src": "/cast/look-glasses-cyber.webp",
+      "w": 189,
+      "h": 384,
+      "frames": 1,
+      "cellW": 189,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-top-jaqueta",
+      "src": "/cast/look-top-jaqueta.webp",
+      "w": 192,
+      "h": 384,
+      "frames": 1,
+      "cellW": 192,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-laptop-gamer",
+      "src": "/cast/look-laptop-gamer.webp",
+      "w": 239,
+      "h": 384,
+      "frames": 1,
+      "cellW": 239,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-m-hair-azul",
+      "src": "/cast/look-m-hair-azul.webp",
+      "w": 184,
+      "h": 384,
+      "frames": 1,
+      "cellW": 184,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-m-hair-rosa",
+      "src": "/cast/look-m-hair-rosa.webp",
+      "w": 184,
+      "h": 384,
+      "frames": 1,
+      "cellW": 184,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-m-hair-verde",
+      "src": "/cast/look-m-hair-verde.webp",
+      "w": 184,
+      "h": 384,
+      "frames": 1,
+      "cellW": 184,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-f-hair-azul",
+      "src": "/cast/look-f-hair-azul.webp",
+      "w": 208,
+      "h": 384,
+      "frames": 1,
+      "cellW": 208,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-f-hair-rosa",
+      "src": "/cast/look-f-hair-rosa.webp",
+      "w": 208,
+      "h": 384,
+      "frames": 1,
+      "cellW": 208,
+      "cellH": 384,
+      "source": "avatar-styles"
+    },
+    {
+      "id": "look-f-hair-verde",
+      "src": "/cast/look-f-hair-verde.webp",
+      "w": 208,
+      "h": 384,
+      "frames": 1,
+      "cellW": 208,
+      "cellH": 384,
+      "source": "avatar-styles"
     }
   ]
 }

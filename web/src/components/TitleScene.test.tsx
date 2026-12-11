@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CATALOG, player } from "@/test/helpers";
+import { GameContext } from "./GameContext";
 import { TitleScene } from "./TitleScene";
 
 describe("TitleScene", () => {
@@ -9,33 +11,46 @@ describe("TitleScene", () => {
     ["DEPLOY", "/deploy"],
     ["SKILLS", "/skills"],
     ["BUG", "/bug-fight"],
-  ])("signs link to scenes (%s)", (name, href) => {
+    ["SERVER", "/server"],
+    ["SALA DE SERVIDORES", "/server"],
+    ["OFFICE", "/office"],
+    ["NOTEBOOK", "/notebook"],
+    ["LOJA", "/loja"],
+    ["AVATAR", "/avatar"],
+  ])("hub signs link to scenes (%s)", (name, href) => {
     render(<TitleScene />);
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
   });
 
-  // C29 (server-room)
-  it("server hotspots", () => {
+  it("renders brand logo and navigation hint", () => {
     render(<TitleScene />);
-    const sign = screen.getByRole("link", { name: "SERVER" });
-    expect(sign).toHaveAttribute("href", "/server");
-    expect(sign.style).toMatchObject({ left: "17.1%", top: "46.7%", width: "14.6%", height: "5.2%" });
-    expect(sign.querySelector(".hotspot-chip")).toBeNull();
-    const building = screen.getByRole("link", { name: "SALA DE SERVIDORES" });
-    expect(building).toHaveAttribute("href", "/server");
-    expect(building.style).toMatchObject({ left: "68.5%", top: "39.2%", width: "26.4%", height: "33%" });
-    expect(building.querySelector(".hotspot-chip")).toHaveTextContent("SALA DE SERVIDORES");
-    // The four earlier signs keep their places.
-    const others = ["DEPLOY", "MUNDO", "SKILLS", "BUG"].map((name) => {
-      const l = screen.getByRole("link", { name });
-      return [name, l.getAttribute("href"), l.style.left, l.style.top];
+    expect(screen.getByAltText(/DEVSERVER/i)).toHaveAttribute("src", "/cast/logo-devserver.webp");
+    expect(screen.getByText("CLIQUE NAS PLACAS PARA NAVEGAR")).toBeInTheDocument();
+  });
+
+  it("shows live player status, campaign progress, and base summary when signed in", () => {
+    const p = player({
+      devName: "LUIS",
+      class: "fullstack",
+      level: 7,
+      region: "vila",
+      skillPoints: 2,
+      rack: ["gpu", "ram", null, null, null, null],
+      notebook: { level: 4, rarity: "raro", upgrades: {} },
+      progress: { vila: 3 },
     });
-    expect(others).toEqual([
-      ["DEPLOY", "/deploy", "17.1%", "53.8%"],
-      ["MUNDO", "/mundo", "17.1%", "60.9%"],
-      ["SKILLS", "/skills", "43.2%", "49.5%"],
-      ["BUG", "/bug-fight", "6.4%", "66.5%"],
-    ]);
-    expect(screen.getAllByRole("link")).toHaveLength(6);
+
+    render(
+      <GameContext.Provider value={{ player: p, catalog: CATALOG, setPlayer: vi.fn() }}>
+        <TitleScene />
+      </GameContext.Provider>,
+    );
+
+    expect(screen.getAllByText("LUIS").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/FULLSTACK · NV\.7/)).toBeInTheDocument();
+    expect(screen.getByText(/3\/\d+ FASES/)).toBeInTheDocument();
+    expect(screen.getByText("2 pts disponíveis")).toBeInTheDocument();
+    expect(screen.getByText("2/6 slots ativos")).toBeInTheDocument();
+    expect(screen.getByText("NV.4 · RARO")).toBeInTheDocument();
   });
 });

@@ -937,6 +937,26 @@
       "ids": [
         "deploy-microservices"
       ]
+    },
+    {
+      "file": "avatar-styles.png",
+      "key": "none",
+      "mode": "still",
+      "ids": [
+        "look-hair-moicano",
+        "look-hair-topete",
+        "look-hair-trancas",
+        "look-beard-lenhador",
+        "look-glasses-cyber",
+        "look-top-jaqueta",
+        "look-laptop-gamer",
+        "look-m-hair-azul",
+        "look-m-hair-rosa",
+        "look-m-hair-verde",
+        "look-f-hair-azul",
+        "look-f-hair-rosa",
+        "look-f-hair-verde"
+      ]
     }
   ]
 }

@@ -365,6 +365,31 @@ export function castHeroId(body: string, pose: "idle" | "walk" | "run" | "attack
   return `hero-${body === "feminino" ? "f" : "m"}-${pose}`;
 }
 
+const CAST_LOOK_SHARED: Record<string, string> = {
+  hair_moicano: "look-hair-moicano",
+  hair_topete: "look-hair-topete",
+  hair_trancas: "look-hair-trancas",
+  beard_lenhador: "look-beard-lenhador",
+  glasses_cyber: "look-glasses-cyber",
+  top_jaqueta: "look-top-jaqueta",
+  laptop_gamer: "look-laptop-gamer",
+};
+
+const CAST_LOOK_BY_BODY: Record<string, string> = {
+  hair_azul: "hair-azul",
+  hair_rosa: "hair-rosa",
+  hair_verde: "hair-verde",
+};
+
+/** High-density painted cast sprite for a shop avatar style option, falling back to the base hero sprite. */
+export function castLookId(optionId: string, body: string): string {
+  const shared = CAST_LOOK_SHARED[optionId];
+  if (shared) return shared;
+  const byBody = CAST_LOOK_BY_BODY[optionId];
+  if (byBody) return `look-${body === "feminino" ? "f" : "m"}-${byBody}`;
+  return castHeroId(body, "idle");
+}
+
 /** Display box for a cast piece at the arena height. */
 export function castBox(item: CastItem, height = CAST_HEIGHT) {
   const aspect = item.cellW / item.cellH;
